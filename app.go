@@ -83,30 +83,48 @@ type PerfectGames struct {
 	PrivateGames int         `json:"privateGames"`
 }
 
-// GetPerfectGames returns games Steam counts as completed (all owned achievement sets done), most played first.
-// The library is scanned only when the 1-day cache is missing or expired, or refresh is true.
-func (a *App) GetPerfectGames(refresh bool) (PerfectGames, error) {
+// savedSteamID returns the saved profile's SteamID64, validated, since it is used in cache file names.
+func savedSteamID() (string, error) {
 	cfg, err := loadConfig()
+	if err != nil {
+		return "", err
+	}
+	if !steamIDPattern.MatchString(cfg.SteamID) {
+		return "", errors.New("No Steam profile saved.")
+	}
+	return cfg.SteamID, nil
+}
+
+// ClearCache deletes the saved scan, so the next GetPerfectGames call rescans the library.
+func (a *App) ClearCache() error {
+	steamID, err := savedSteamID()
+	if err != nil {
+		return err
+	}
+	return deleteCache(steamID)
+}
+
+// GetPerfectGames returns games Steam counts as completed (all owned achievement sets done), most played first.
+// The library is scanned only when the 1-day cache is missing or expired.
+func (a *App) GetPerfectGames() (PerfectGames, error) {
+	steamID, err := savedSteamID()
 	if err != nil {
 		return PerfectGames{}, err
 	}
-	if !steamIDPattern.MatchString(cfg.SteamID) {
-		return PerfectGames{}, errors.New("No Steam profile saved.")
-	}
-	cache, ok := loadCache(cfg.SteamID)
-	if refresh || !ok {
+	cache, ok := loadCache(steamID)
+	if !ok {
 		key, err := loadAPIKey()
 		if err != nil {
 			return PerfectGames{}, err
 		}
-		games, privateGames, err := scanLibrary(key, cfg.SteamID, func(done, total int) {
+		games, privateGames, err := scanLibrary(key, steamID, func(done, total int) {
 			runtime.EventsEmit(a.ctx, "scan:progress", done, total)
 		})
 		if err != nil {
 			return PerfectGames{}, err
 		}
 		cache = scanCache{FetchedAt: time.Now(), Games: games, PrivateGames: privateGames}
-		if err := saveCache(cfg.SteamID, cache); err != nil {
+		if err := saveCache(steamID, cache); err != nil {
 			return PerfectGames{}, err
 		}
 	}

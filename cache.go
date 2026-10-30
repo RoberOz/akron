@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"sync"
@@ -72,6 +73,19 @@ func loadCache(steamID string) (scanCache, bool) {
 func saveCache(steamID string, c scanCache) error {
 	c.Version = cacheVersion
 	return writeJSON(steamID+".json", c)
+}
+
+// deleteCache removes the scan cache of one profile; it's not an error if there is none.
+// The set schema cache is kept, since Steam's schema hash already tells us when it's stale.
+func deleteCache(steamID string) error {
+	path, err := cacheFile(steamID + ".json")
+	if err != nil {
+		return err
+	}
+	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	return nil
 }
 
 // schemaSet is one achievement set of a game, as defined by the developer.
