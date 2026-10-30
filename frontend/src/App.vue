@@ -5,11 +5,11 @@ import {main} from '../wailsjs/go/models'
 import ApiKeySetup from './components/ApiKeySetup.vue'
 import ProfileSetup from './components/ProfileSetup.vue'
 import Home from './components/Home.vue'
-import PerfectGames from './components/PerfectGames.vue'
+import GamesPage from './components/GamesPage.vue'
 
 const status = ref<main.SetupStatus | null>(null)
 const error = ref('')
-const page = ref<'home' | 'perfect'>('home')
+const page = ref<'home' | 'perfect' | 'almost'>('home')
 
 async function refresh() {
   try {
@@ -27,7 +27,7 @@ onMounted(refresh)
   <template v-else-if="status">
     <ApiKeySetup v-if="!status.hasApiKey" @saved="refresh"/>
     <ProfileSetup v-else-if="!status.hasProfile" @saved="refresh"/>
-    <PerfectGames v-else-if="page === 'perfect'" @back="page = 'home'"/>
-    <Home v-else @open="page = $event"/>
+    <Home v-else-if="page === 'home'" @open="page = $event"/>
+    <GamesPage v-else :key="page" :mode="page" @back="page = 'home'"/>
   </template>
 </template>

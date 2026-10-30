@@ -1,17 +1,20 @@
 <script lang="ts" setup>
-import {onMounted, onUnmounted, ref} from 'vue'
-import {ClearCache, GetPerfectGames} from '../../wailsjs/go/main/App'
+import {computed, onMounted, onUnmounted, ref} from 'vue'
+import {ClearCache, GetLibrary} from '../../wailsjs/go/main/App'
 import {main} from '../../wailsjs/go/models'
 import {EventsOn} from '../../wailsjs/runtime/runtime'
 import GamesTable from './GamesTable.vue'
 
+// Both pages read the same cached library and only differ in which games they show
+const props = defineProps<{ mode: 'perfect' | 'almost' }>()
 defineEmits<{ back: [] }>()
 
-const result = ref<main.PerfectGames | null>(null)
+const library = ref<main.Library | null>(null)
 const progress = ref('')
 const error = ref('')
 const loading = ref(false)
 const confirming = ref(false)
+const minPercent = ref(80)
 
 async function load(clearCache: boolean) {
   confirming.value = false
@@ -22,7 +25,7 @@ async function load(clearCache: boolean) {
     if (clearCache) {
       await ClearCache()
     }
-    result.value = await GetPerfectGames()
+    library.value = await GetLibrary()
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
   } finally {
@@ -38,20 +41,39 @@ onMounted(() => {
   load(false)
 })
 onUnmounted(() => stopListening())
+
+const title = computed(() => props.mode === 'perfect' ? 'Perfect Games' : 'Almost Perfect')
+
+// An empty or out-of-range input falls back to the nearest valid value
+const threshold = computed(() => Math.min(99, Math.max(1, Math.floor(minPercent.value) || 1)))
+
+const games = computed(() => {
+  const all = library.value?.games ?? []
+  if (props.mode === 'perfect') {
+    return all.filter(g => g.completed)
+  }
+  return all.filter(g => !g.completed && g.total > 0 && g.unlocked * 100 >= threshold.value * g.total)
+})
 </script>
 
 <template>
-  <main class="perfect">
+  <main class="page">
     <button class="back" @click="$emit('back')">← Back</button>
     <header>
-      <h1>Perfect Games <span v-if="result" class="count">{{ result.games.length }}</span></h1>
+      <h1>{{ title }} <span v-if="library" class="count">{{ games.length }}</span></h1>
       <div class="actions">
-        <span v-if="result" class="hint">Updated {{ new Date(result.fetchedAt * 1000).toLocaleString() }}</span>
+        <span v-if="library" class="hint">Updated {{ new Date(library.fetchedAt * 1000).toLocaleString() }}</span>
         <button :disabled="loading || confirming" @click="confirming = true">
           {{ loading ? 'Scanning…' : 'Clear cache' }}
         </button>
       </div>
     </header>
+
+    <label v-if="mode === 'almost'" class="threshold">
+      At least
+      <input v-model.number="minPercent" type="number" min="1" max="99" step="1"/>
+      % of achievements unlocked
+    </label>
 
     <div v-if="confirming" class="confirm">
       <span>The cache will be cleared and your whole library will be scanned again. This can take a while.</span>
@@ -61,17 +83,19 @@ onUnmounted(() => stopListening())
 
     <p v-if="loading" class="hint">{{ progress || 'Loading your library…' }}</p>
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="result?.privateGames" class="hint">
-      {{ result.privateGames }} game(s) were skipped because Steam keeps their achievements private.
+    <p v-if="library?.privateGames" class="hint">
+      {{ library.privateGames }} game(s) were skipped because Steam keeps their achievements private.
     </p>
 
-    <GamesTable v-if="result && result.games.length" :games="result.games"/>
-    <p v-else-if="result && !loading" class="hint">No perfect games yet.</p>
+    <GamesTable v-if="games.length" :games="games" :show-progress="mode === 'almost'"/>
+    <p v-else-if="library && !loading" class="hint">
+      {{ mode === 'perfect' ? 'No perfect games yet.' : `No unfinished games at ${threshold}% or more.` }}
+    </p>
   </main>
 </template>
 
 <style scoped>
-.perfect {
+.page {
   max-width: 900px;
   margin: 0 auto;
   padding: 24px;
@@ -108,6 +132,13 @@ button {
 button:disabled {
   cursor: default;
   opacity: .6;
+}
+
+.threshold input {
+  width: 4em;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 4px;
 }
 
 .confirm {

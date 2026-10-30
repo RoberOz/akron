@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-defineEmits<{ open: ['perfect'] }>()
+defineEmits<{ open: ['perfect' | 'almost'] }>()
 </script>
 
 <template>
@@ -10,6 +10,10 @@ defineEmits<{ open: ['perfect'] }>()
       <button @click="$emit('open', 'perfect')">
         <strong>Perfect Games</strong>
         <span class="hint">Games with every achievement set completed</span>
+      </button>
+      <button @click="$emit('open', 'almost')">
+        <strong>Almost Perfect</strong>
+        <span class="hint">Unfinished games close to 100%</span>
       </button>
     </nav>
   </main>

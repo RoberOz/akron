@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"sort"
 	"strings"
 	"time"
 
@@ -77,7 +76,7 @@ func (a *App) SaveProfile(steamID string) error {
 	return saveConfig(cfg)
 }
 
-type PerfectGames struct {
+type Library struct {
 	FetchedAt    int64       `json:"fetchedAt"` // Unix seconds
 	Games        []GameStats `json:"games"`
 	PrivateGames int         `json:"privateGames"`
@@ -95,7 +94,7 @@ func savedSteamID() (string, error) {
 	return cfg.SteamID, nil
 }
 
-// ClearCache deletes the saved scan, so the next GetPerfectGames call rescans the library.
+// ClearCache deletes the saved scan, so the next GetLibrary call rescans the library.
 func (a *App) ClearCache() error {
 	steamID, err := savedSteamID()
 	if err != nil {
@@ -104,39 +103,31 @@ func (a *App) ClearCache() error {
 	return deleteCache(steamID)
 }
 
-// GetPerfectGames returns games Steam counts as completed (all owned achievement sets done), most played first.
+// GetLibrary returns every game with achievements and its progress; each page filters what it shows.
 // The library is scanned only when the 1-day cache is missing or expired.
-func (a *App) GetPerfectGames() (PerfectGames, error) {
+func (a *App) GetLibrary() (Library, error) {
 	steamID, err := savedSteamID()
 	if err != nil {
-		return PerfectGames{}, err
+		return Library{}, err
 	}
 	cache, ok := loadCache(steamID)
 	if !ok {
 		key, err := loadAPIKey()
 		if err != nil {
-			return PerfectGames{}, err
+			return Library{}, err
 		}
 		games, privateGames, err := scanLibrary(key, steamID, func(done, total int) {
 			runtime.EventsEmit(a.ctx, "scan:progress", done, total)
 		})
 		if err != nil {
-			return PerfectGames{}, err
+			return Library{}, err
 		}
 		cache = scanCache{FetchedAt: time.Now(), Games: games, PrivateGames: privateGames}
 		if err := saveCache(steamID, cache); err != nil {
-			return PerfectGames{}, err
+			return Library{}, err
 		}
 	}
-
-	perfect := []GameStats{}
-	for _, g := range cache.Games {
-		if g.Completed {
-			perfect = append(perfect, g)
-		}
-	}
-	sort.Slice(perfect, func(i, j int) bool { return perfect[i].Playtime > perfect[j].Playtime })
-	return PerfectGames{FetchedAt: cache.FetchedAt.Unix(), Games: perfect, PrivateGames: cache.PrivateGames}, nil
+	return Library{FetchedAt: cache.FetchedAt.Unix(), Games: cache.Games, PrivateGames: cache.PrivateGames}, nil
 }
 
 func loadAPIKey() (string, error) {
