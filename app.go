@@ -1,15 +1,26 @@
 package main
 
 import (
+	"context"
 	"errors"
+	"sort"
 	"strings"
+	"time"
+
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // App holds the methods exposed to the frontend.
-type App struct{}
+type App struct {
+	ctx context.Context // needed to send scan progress events to the frontend
+}
 
 func NewApp() *App {
 	return &App{}
+}
+
+func (a *App) startup(ctx context.Context) {
+	a.ctx = ctx
 }
 
 type SetupStatus struct {
@@ -64,6 +75,50 @@ func (a *App) SaveProfile(steamID string) error {
 	}
 	cfg.SteamID = steamID
 	return saveConfig(cfg)
+}
+
+type PerfectGames struct {
+	FetchedAt    int64       `json:"fetchedAt"` // Unix seconds
+	Games        []GameStats `json:"games"`
+	PrivateGames int         `json:"privateGames"`
+}
+
+// GetPerfectGames returns games Steam counts as completed (all owned achievement sets done), most played first.
+// The library is scanned only when the 1-day cache is missing or expired, or refresh is true.
+func (a *App) GetPerfectGames(refresh bool) (PerfectGames, error) {
+	cfg, err := loadConfig()
+	if err != nil {
+		return PerfectGames{}, err
+	}
+	if !steamIDPattern.MatchString(cfg.SteamID) {
+		return PerfectGames{}, errors.New("No Steam profile saved.")
+	}
+	cache, ok := loadCache(cfg.SteamID)
+	if refresh || !ok {
+		key, err := loadAPIKey()
+		if err != nil {
+			return PerfectGames{}, err
+		}
+		games, privateGames, err := scanLibrary(key, cfg.SteamID, func(done, total int) {
+			runtime.EventsEmit(a.ctx, "scan:progress", done, total)
+		})
+		if err != nil {
+			return PerfectGames{}, err
+		}
+		cache = scanCache{FetchedAt: time.Now(), Games: games, PrivateGames: privateGames}
+		if err := saveCache(cfg.SteamID, cache); err != nil {
+			return PerfectGames{}, err
+		}
+	}
+
+	perfect := []GameStats{}
+	for _, g := range cache.Games {
+		if g.Completed {
+			perfect = append(perfect, g)
+		}
+	}
+	sort.Slice(perfect, func(i, j int) bool { return perfect[i].Playtime > perfect[j].Playtime })
+	return PerfectGames{FetchedAt: cache.FetchedAt.Unix(), Games: perfect, PrivateGames: cache.PrivateGames}, nil
 }
 
 func loadAPIKey() (string, error) {

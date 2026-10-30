@@ -27,27 +27,56 @@ type Profile struct {
 	AvatarURL string `json:"avatarUrl"`
 }
 
-// steamGet calls a Steam Web API method and decodes the JSON response into out (if not nil).
+const maxRetries = 4
+
+// steamRequest calls a Steam Web API method and returns the status code and body.
+// It retries on HTTP 429 and network errors with exponential backoff (1s, 2s, 4s, 8s).
 // Errors never include the request URL, because it contains the API key.
-func steamGet(method string, params url.Values, out any) error {
-	resp, err := httpClient.Get("https://api.steampowered.com/" + method + "/?" + params.Encode())
-	if err != nil {
-		return errors.New("Could not reach Steam. Check your internet connection.")
+func steamRequest(method string, params url.Values) (int, []byte, error) {
+	status := 0
+	for attempt := 0; attempt <= maxRetries; attempt++ {
+		if attempt > 0 {
+			time.Sleep(time.Second << (attempt - 1))
+		}
+		resp, err := httpClient.Get("https://api.steampowered.com/" + method + "/?" + params.Encode())
+		if err != nil {
+			status = 0
+			continue
+		}
+		body, err := io.ReadAll(io.LimitReader(resp.Body, 16<<20))
+		resp.Body.Close()
+		status = resp.StatusCode
+		if err != nil {
+			status = 0
+			continue
+		}
+		if status != http.StatusTooManyRequests {
+			return status, body, nil
+		}
 	}
-	defer resp.Body.Close()
-	switch resp.StatusCode {
+	if status == http.StatusTooManyRequests {
+		return 0, nil, errors.New("Steam is limiting requests. Try again in a minute.")
+	}
+	return 0, nil, errors.New("Could not reach Steam. Check your internet connection.")
+}
+
+// steamGet calls a Steam Web API method and decodes the JSON response into out (if not nil).
+func steamGet(method string, params url.Values, out any) error {
+	status, body, err := steamRequest(method, params)
+	if err != nil {
+		return err
+	}
+	switch status {
 	case http.StatusOK:
 	case http.StatusForbidden:
 		return errors.New("Steam rejected the API key.")
-	case http.StatusTooManyRequests:
-		return errors.New("Steam is limiting requests. Try again in a minute.")
 	default:
-		return fmt.Errorf("Unexpected response from Steam (HTTP %d). Try again later.", resp.StatusCode)
+		return fmt.Errorf("Unexpected response from Steam (HTTP %d). Try again later.", status)
 	}
 	if out == nil {
 		return nil
 	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(out); err != nil {
+	if err := json.Unmarshal(body, out); err != nil {
 		return errors.New("Could not read Steam's response.")
 	}
 	return nil

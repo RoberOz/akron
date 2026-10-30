@@ -4,9 +4,12 @@ import {GetSetupStatus} from '../wailsjs/go/main/App'
 import {main} from '../wailsjs/go/models'
 import ApiKeySetup from './components/ApiKeySetup.vue'
 import ProfileSetup from './components/ProfileSetup.vue'
+import Home from './components/Home.vue'
+import PerfectGames from './components/PerfectGames.vue'
 
 const status = ref<main.SetupStatus | null>(null)
 const error = ref('')
+const page = ref<'home' | 'perfect'>('home')
 
 async function refresh() {
   try {
@@ -24,8 +27,7 @@ onMounted(refresh)
   <template v-else-if="status">
     <ApiKeySetup v-if="!status.hasApiKey" @saved="refresh"/>
     <ProfileSetup v-else-if="!status.hasProfile" @saved="refresh"/>
-    <main v-else>
-      <p>Setup complete. The perfect games list comes next.</p>
-    </main>
+    <PerfectGames v-else-if="page === 'perfect'" @back="page = 'home'"/>
+    <Home v-else @open="page = $event"/>
   </template>
 </template>
