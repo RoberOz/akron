@@ -42,54 +42,7 @@ async function save() {
 </template>
 
 <style scoped>
-.setup {
-  max-width: 480px;
-  margin: 0 auto;
-  padding-top: 15vh;
-}
-
-.step {
-  opacity: .6;
-  font-size: 13px;
-  margin: 0;
-}
-
-h1 {
-  margin: 4px 0 8px;
-}
-
-form {
-  display: flex;
-  gap: 8px;
-  margin: 16px 0 8px;
-}
-
 input {
-  flex: 1;
-  padding: 8px 10px;
-  border: none;
-  border-radius: 4px;
   font-family: monospace;
-}
-
-button {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: default;
-  opacity: .6;
-}
-
-.hint {
-  font-size: 13px;
-  opacity: .7;
-}
-
-.hint a {
-  color: inherit;
 }
 </style>

@@ -9,6 +9,7 @@ import (
 
 type Config struct {
 	SteamAPIKey string `json:"steam_api_key"`
+	SteamID     string `json:"steam_id"`
 }
 
 // configPath returns %AppData%\akron\config.json on Windows, ~/.config/akron/config.json on Linux.

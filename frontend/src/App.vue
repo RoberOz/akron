@@ -1,24 +1,31 @@
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue'
-import {HasAPIKey} from '../wailsjs/go/main/App'
+import {GetSetupStatus} from '../wailsjs/go/main/App'
+import {main} from '../wailsjs/go/models'
 import ApiKeySetup from './components/ApiKeySetup.vue'
+import ProfileSetup from './components/ProfileSetup.vue'
 
-const hasKey = ref<boolean | null>(null)
+const status = ref<main.SetupStatus | null>(null)
 const error = ref('')
 
-onMounted(async () => {
+async function refresh() {
   try {
-    hasKey.value = await HasAPIKey()
+    status.value = await GetSetupStatus()
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
   }
-})
+}
+
+onMounted(refresh)
 </script>
 
 <template>
   <p v-if="error" class="error">Could not read config: {{ error }}</p>
-  <ApiKeySetup v-else-if="hasKey === false" @saved="hasKey = true"/>
-  <main v-else-if="hasKey">
-    <p>API key saved. Profile step comes next.</p>
-  </main>
+  <template v-else-if="status">
+    <ApiKeySetup v-if="!status.hasApiKey" @saved="refresh"/>
+    <ProfileSetup v-else-if="!status.hasProfile" @saved="refresh"/>
+    <main v-else>
+      <p>Setup complete. The perfect games list comes next.</p>
+    </main>
+  </template>
 </template>
