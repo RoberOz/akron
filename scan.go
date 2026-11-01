@@ -31,8 +31,10 @@ type GameStats struct {
 
 type LockedAchievement struct {
 	Name        string `json:"name"`
-	Description string `json:"description"` // empty for hidden achievements
-	Icon        string `json:"icon"`        // Steam CDN URL, loaded live and never stored
+	Description string `json:"description"`
+	Icon        string `json:"icon"` // Steam CDN URL, loaded live and never stored
+	// Hidden achievements are shown blank like on Steam until the user chooses to reveal them
+	Hidden bool `json:"hidden,omitempty"`
 	// For achievements that track progress (e.g. 4 of 10); MaxProgress is 0 for the others
 	Progress    int `json:"progress,omitempty"`
 	MaxProgress int `json:"maxProgress,omitempty"`
@@ -158,6 +160,8 @@ func getSetSchema(key string, appID int) (gameSchema, error) {
 				Icon         string `json:"icon"`
 				ProgressType int    `json:"progress_type"`
 				MaxProgress  int    `json:"max_progress_int"`
+				Hidden       bool   `json:"hidden"`
+				Description  string `json:"localized_desc"`
 			} `json:"achievements"`
 		} `json:"response"`
 	}
@@ -175,6 +179,10 @@ func getSetSchema(key string, appID int) (gameSchema, error) {
 		sa := schemaAchievement{Key: a.Key, Set: a.Set, Archived: a.Archived, Icon: a.Icon}
 		if a.ProgressType != 0 {
 			sa.MaxProgress = a.MaxProgress
+		}
+		if a.Hidden {
+			// The player API blanks hidden descriptions; keep it so the user can reveal it on click
+			sa.Hidden, sa.HiddenDescription = true, a.Description
 		}
 		s.Achievements[a.APIName] = sa
 	}
@@ -254,8 +262,12 @@ func scanGame(key, steamID string, g ownedGame, schemas *schemaCache) (GameStats
 		if _, counted := needed[s.Set]; !counted || !ownedSets[s.Set] {
 			continue
 		}
+		description := a.Description
+		if s.Hidden && description == "" {
+			description = s.HiddenDescription
+		}
 		stats.Locked = append(stats.Locked, LockedAchievement{
-			Name: a.Name, Description: a.Description, Icon: iconURL(g.AppID, s.Icon),
+			Name: a.Name, Description: description, Icon: iconURL(g.AppID, s.Icon), Hidden: s.Hidden,
 			Progress: progress[s.Key], MaxProgress: s.MaxProgress,
 		})
 	}

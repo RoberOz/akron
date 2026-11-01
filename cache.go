@@ -12,7 +12,7 @@ import (
 const (
 	cacheTTL = 24 * time.Hour
 	// Bump when GameStats changes meaning, so older caches are rescanned instead of misread
-	cacheVersion = 4
+	cacheVersion = 5
 )
 
 // scanCache is the last library scan of one profile. It holds only public Steam data, never the API key.
@@ -95,17 +95,20 @@ type schemaSet struct {
 	Needed   int  `json:"completion_achievements"`
 }
 
-// schemaAchievement is what we keep per achievement: its key, set, icon file name and progress target.
+// schemaAchievement is what we keep per achievement: its key, set, icon file name, progress target and hidden state.
 type schemaAchievement struct {
 	Key         int    `json:"key"`
 	Set         int    `json:"set"`
 	Archived    bool   `json:"archived,omitempty"`
 	Icon        string `json:"icon"`
 	MaxProgress int    `json:"max_progress,omitempty"`
+	Hidden      bool   `json:"hidden,omitempty"`
+	// Only kept for hidden achievements, whose description the player API leaves empty
+	HiddenDescription string `json:"hidden_description,omitempty"`
 }
 
 // Bump when gameSchema gains fields, so older entries are fetched again once
-const schemaVersion = 2
+const schemaVersion = 3
 
 type gameSchema struct {
 	Version      int                          `json:"version"`
