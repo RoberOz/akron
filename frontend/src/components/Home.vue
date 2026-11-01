@@ -4,7 +4,7 @@ defineEmits<{ open: ['perfect' | 'almost'] }>()
 
 <template>
   <main class="home">
-    <h1>akron</h1>
+    <h1>Akron</h1>
     <p class="hint">Achievement tracker for Steam</p>
     <nav>
       <button @click="$emit('open', 'perfect')">

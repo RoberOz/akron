@@ -1,4 +1,4 @@
-# akron
+# Akron
 
 Free, open-source desktop achievement tracker for Steam (Windows & Linux).
 
