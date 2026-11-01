@@ -12,7 +12,7 @@ import (
 const (
 	cacheTTL = 24 * time.Hour
 	// Bump when GameStats changes meaning, so older caches are rescanned instead of misread
-	cacheVersion = 3
+	cacheVersion = 4
 )
 
 // scanCache is the last library scan of one profile. It holds only public Steam data, never the API key.
@@ -95,14 +95,20 @@ type schemaSet struct {
 	Needed   int  `json:"completion_achievements"`
 }
 
-// schemaAchievement is what we keep per achievement: its set and the icon file name.
+// schemaAchievement is what we keep per achievement: its key, set, icon file name and progress target.
 type schemaAchievement struct {
-	Set      int    `json:"set"`
-	Archived bool   `json:"archived,omitempty"`
-	Icon     string `json:"icon"`
+	Key         int    `json:"key"`
+	Set         int    `json:"set"`
+	Archived    bool   `json:"archived,omitempty"`
+	Icon        string `json:"icon"`
+	MaxProgress int    `json:"max_progress,omitempty"`
 }
 
+// Bump when gameSchema gains fields, so older entries are fetched again once
+const schemaVersion = 2
+
 type gameSchema struct {
+	Version      int                          `json:"version"`
 	Hash         int64                        `json:"hash"`
 	Sets         []schemaSet                  `json:"sets"`
 	Achievements map[string]schemaAchievement `json:"achievements"` // by API name
@@ -129,8 +135,7 @@ func (c *schemaCache) get(appID int, hash int64) (gameSchema, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	s, ok := c.Games[appID]
-	// Entries saved before achievements were cached have none and are fetched again once
-	return s, ok && s.Hash == hash && s.Achievements != nil
+	return s, ok && s.Hash == hash && s.Version == schemaVersion
 }
 
 func (c *schemaCache) put(appID int, s gameSchema) {

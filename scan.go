@@ -33,6 +33,9 @@ type LockedAchievement struct {
 	Name        string `json:"name"`
 	Description string `json:"description"` // empty for hidden achievements
 	Icon        string `json:"icon"`        // Steam CDN URL, loaded live and never stored
+	// For achievements that track progress (e.g. 4 of 10); MaxProgress is 0 for the others
+	Progress    int `json:"progress,omitempty"`
+	MaxProgress int `json:"maxProgress,omitempty"`
 }
 
 // Perfect means 100%: Steam counts the game as completed and no achievements were added since.
@@ -116,18 +119,30 @@ func getPlayerAchievements(key, steamID string, appID int) ([]playerAchievement,
 	return res.PlayerStats.Achievements, nil
 }
 
-func getUserSets(key, steamID string, appID int) (schemaHash int64, sets []userSet, err error) {
+// getUserSets returns the user's set progress and, by achievement key, the progress of locked
+// achievements that track one (e.g. 4 of 10). Steam leaves out achievements with no progress yet.
+func getUserSets(key, steamID string, appID int) (schemaHash int64, sets []userSet, progress map[int]int, err error) {
 	var res struct {
 		Response struct {
-			SchemaHash int64     `json:"schema_hash"`
-			Groups     []userSet `json:"groups"`
+			SchemaHash   int64     `json:"schema_hash"`
+			Groups       []userSet `json:"groups"`
+			Achievements []struct {
+				Key      int  `json:"internal_key"`
+				Progress *int `json:"progress_int"`
+			} `json:"achievements"`
 		} `json:"response"`
 	}
 	params := url.Values{"key": {key}, "steamid": {steamID}, "appid": {strconv.Itoa(appID)}}
 	if err := steamGet("IPlayerService/GetUserAchievements/v1", params, &res); err != nil {
-		return 0, nil, err
+		return 0, nil, nil, err
 	}
-	return res.Response.SchemaHash, res.Response.Groups, nil
+	progress = map[int]int{}
+	for _, a := range res.Response.Achievements {
+		if a.Progress != nil {
+			progress[a.Key] = *a.Progress
+		}
+	}
+	return res.Response.SchemaHash, res.Response.Groups, progress, nil
 }
 
 func getSetSchema(key string, appID int) (gameSchema, error) {
@@ -136,10 +151,13 @@ func getSetSchema(key string, appID int) (gameSchema, error) {
 			SchemaHash   int64       `json:"schema_hash"`
 			Groups       []schemaSet `json:"groups"`
 			Achievements []struct {
-				APIName  string `json:"internal_name"`
-				Set      int    `json:"groupid"`
-				Archived bool   `json:"archived"`
-				Icon     string `json:"icon"`
+				APIName      string `json:"internal_name"`
+				Key          int    `json:"internal_key"`
+				Set          int    `json:"groupid"`
+				Archived     bool   `json:"archived"`
+				Icon         string `json:"icon"`
+				ProgressType int    `json:"progress_type"`
+				MaxProgress  int    `json:"max_progress_int"`
 			} `json:"achievements"`
 		} `json:"response"`
 	}
@@ -147,9 +165,18 @@ func getSetSchema(key string, appID int) (gameSchema, error) {
 	if err := steamGet("IPlayerService/GetGameAchievements/v1", params, &res); err != nil {
 		return gameSchema{}, err
 	}
-	s := gameSchema{Hash: res.Response.SchemaHash, Sets: res.Response.Groups, Achievements: map[string]schemaAchievement{}}
+	s := gameSchema{
+		Version:      schemaVersion,
+		Hash:         res.Response.SchemaHash,
+		Sets:         res.Response.Groups,
+		Achievements: map[string]schemaAchievement{},
+	}
 	for _, a := range res.Response.Achievements {
-		s.Achievements[a.APIName] = schemaAchievement{Set: a.Set, Archived: a.Archived, Icon: a.Icon}
+		sa := schemaAchievement{Key: a.Key, Set: a.Set, Archived: a.Archived, Icon: a.Icon}
+		if a.ProgressType != 0 {
+			sa.MaxProgress = a.MaxProgress
+		}
+		s.Achievements[a.APIName] = sa
 	}
 	return s, nil
 }
@@ -182,7 +209,7 @@ func scanGame(key, steamID string, g ownedGame, schemas *schemaCache) (GameStats
 	}
 	stats.Unlocked, stats.Total = 0, 0
 
-	hash, userSets, err := getUserSets(key, steamID, g.AppID)
+	hash, userSets, progress, err := getUserSets(key, steamID, g.AppID)
 	if err != nil {
 		return stats, err
 	}
@@ -229,6 +256,7 @@ func scanGame(key, steamID string, g ownedGame, schemas *schemaCache) (GameStats
 		}
 		stats.Locked = append(stats.Locked, LockedAchievement{
 			Name: a.Name, Description: a.Description, Icon: iconURL(g.AppID, s.Icon),
+			Progress: progress[s.Key], MaxProgress: s.MaxProgress,
 		})
 	}
 	return stats, nil
