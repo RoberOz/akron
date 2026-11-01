@@ -81,6 +81,7 @@ type Library struct {
 	Games         []GameStats `json:"games"`
 	PrivateGames  int         `json:"privateGames"`
 	PerfectBefore []int       `json:"perfectBefore"` // appids that were 100% at some point
+	Hidden        []int       `json:"hidden"`        // appids the user hid from Almost Perfect
 }
 
 // savedSteamID returns the saved profile's SteamID64, validated, since it is used in cache file names.
@@ -136,12 +137,26 @@ func (a *App) GetLibrary() (Library, error) {
 	for appID := range history {
 		perfectBefore = append(perfectBefore, appID)
 	}
+	hidden, err := loadHidden(steamID)
+	if err != nil {
+		return Library{}, err
+	}
 	return Library{
 		FetchedAt:     cache.FetchedAt.Unix(),
 		Games:         cache.Games,
 		PrivateGames:  cache.PrivateGames,
 		PerfectBefore: perfectBefore,
+		Hidden:        hidden,
 	}, nil
+}
+
+// SetHidden hides a game from the Almost Perfect list, or shows it again.
+func (a *App) SetHidden(appID int, hide bool) error {
+	steamID, err := savedSteamID()
+	if err != nil {
+		return err
+	}
+	return setHidden(steamID, appID, hide)
 }
 
 func loadAPIKey() (string, error) {

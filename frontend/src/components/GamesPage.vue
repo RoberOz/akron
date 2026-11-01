@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import {computed, onMounted, onUnmounted, ref} from 'vue'
-import {ClearCache, GetLibrary} from '../../wailsjs/go/main/App'
+import {ClearCache, GetLibrary, SetHidden} from '../../wailsjs/go/main/App'
 import {main} from '../../wailsjs/go/models'
 import {EventsOn} from '../../wailsjs/runtime/runtime'
 import GamesTable from './GamesTable.vue'
@@ -17,6 +17,9 @@ const error = ref('')
 const loading = ref(false)
 const confirming = ref(false)
 const minPercent = ref(80)
+// Games the user hid from Almost Perfect; they're listed again, dimmed, while showHidden is on
+const hidden = ref(new Set<number>())
+const showHidden = ref(false)
 
 const message = (e: unknown) => e instanceof Error ? e.message : String(e)
 
@@ -26,6 +29,7 @@ async function load() {
   loading.value = true
   try {
     library.value = await GetLibrary()
+    hidden.value = new Set(library.value.hidden)
   } catch (e) {
     error.value = message(e)
   } finally {
@@ -39,6 +43,16 @@ async function clearCache() {
   try {
     await ClearCache()
     emit('back')
+  } catch (e) {
+    error.value = message(e)
+  }
+}
+
+async function toggleHidden(g: main.GameStats) {
+  const hide = !hidden.value.has(g.appId)
+  try {
+    await SetHidden(g.appId, hide)
+    hide ? hidden.value.add(g.appId) : hidden.value.delete(g.appId)
   } catch (e) {
     error.value = message(e)
   }
@@ -61,14 +75,18 @@ const threshold = computed(() => Math.min(99, Math.max(1, Math.floor(minPercent.
 // 100%: Steam counts the game as completed and nothing was added since (same rule as GameStats.Perfect in Go)
 const isPerfect = (g: main.GameStats) => g.completed && g.unlocked === g.total
 
+// Unfinished games at or above the threshold, hidden ones included
+const almost = computed(() => (library.value?.games ?? [])
+    .filter(g => !isPerfect(g) && g.total > 0 && g.unlocked * 100 >= threshold.value * g.total))
+const hiddenCount = computed(() => almost.value.filter(g => hidden.value.has(g.appId)).length)
+
 const games = computed(() => {
-  const all = library.value?.games ?? []
   if (props.mode === 'perfect') {
     // Also show games that lost their 100% to new achievements or sets, so they stand out as red rows
     const before = new Set(library.value?.perfectBefore ?? [])
-    return all.filter(g => g.completed || before.has(g.appId))
+    return (library.value?.games ?? []).filter(g => g.completed || before.has(g.appId))
   }
-  return all.filter(g => !isPerfect(g) && g.total > 0 && g.unlocked * 100 >= threshold.value * g.total)
+  return showHidden.value ? almost.value : almost.value.filter(g => !hidden.value.has(g.appId))
 })
 
 const perfectCount = computed(() => games.value.filter(isPerfect).length)
@@ -92,11 +110,17 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
       </div>
     </header>
 
-    <label v-if="mode === 'almost'" class="threshold">
-      At least
-      <input v-model.number="minPercent" type="number" min="1" max="99" step="1"/>
-      % of achievements unlocked
-    </label>
+    <div v-if="mode === 'almost'" class="filters">
+      <label class="threshold">
+        At least
+        <input v-model.number="minPercent" type="number" min="1" max="99" step="1"/>
+        % of achievements unlocked
+      </label>
+      <label v-if="hiddenCount || showHidden">
+        <input v-model="showHidden" type="checkbox"/>
+        Show hidden ({{ hiddenCount }})
+      </label>
+    </div>
 
     <div v-if="confirming" class="confirm">
       <span>The cache will be cleared. Your whole library will be scanned again the next time you open a page.</span>
@@ -113,7 +137,9 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
       Red rows were 100% before, but new achievements or sets have been added since.
     </p>
 
-    <GamesTable v-if="games.length" :games="games" :show-progress="mode === 'almost'" @select="selected = $event"/>
+    <GamesTable v-if="games.length" :games="games" :show-progress="mode === 'almost'"
+                :hidden="mode === 'almost' ? hidden : undefined"
+                @select="selected = $event" @toggle-hidden="toggleHidden"/>
     <AchievementsPanel v-if="selected" :game="selected" @close="selected = null"/>
     <p v-else-if="library && !loading" class="hint">
       {{ mode === 'perfect' ? 'No perfect games yet.' : `No unfinished games at ${threshold}% or more.` }}
@@ -167,6 +193,13 @@ button {
 button:disabled {
   cursor: default;
   opacity: .6;
+}
+
+.filters {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
 }
 
 .threshold input {
