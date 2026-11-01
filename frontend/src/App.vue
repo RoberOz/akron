@@ -9,7 +9,7 @@ import GamesPage from './components/GamesPage.vue'
 
 const status = ref<main.SetupStatus | null>(null)
 const error = ref('')
-const page = ref<'home' | 'perfect' | 'almost'>('home')
+const page = ref<'home' | 'perfect' | 'almost' | 'hidden'>('home')
 
 async function refresh() {
   try {

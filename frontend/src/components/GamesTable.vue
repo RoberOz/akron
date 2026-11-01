@@ -3,7 +3,7 @@ import {computed, ref} from 'vue'
 import {main} from '../../wailsjs/go/models'
 
 // showProgress adds the completion % and achievements-left columns and sorts by % by default.
-// Games in hidden (appids) are shown dimmed.
+// Games in hidden (appids) get grey rows.
 const props = defineProps<{ games: main.GameStats[], showProgress?: boolean, hidden?: Set<number> }>()
 // Rows of games with locked achievements can be clicked to see what's missing
 const emit = defineEmits<{ select: [game: main.GameStats] }>()
@@ -141,6 +141,11 @@ tr.clickable:hover td {
 }
 
 tr.dimmed td {
-  opacity: .45;
+  background: rgba(128, 128, 128, .3);
+  color: rgba(255, 255, 255, .5);
+}
+
+tr.dimmed.clickable:hover td {
+  background: rgba(128, 128, 128, .45);
 }
 </style>

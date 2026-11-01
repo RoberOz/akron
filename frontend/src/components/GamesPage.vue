@@ -6,8 +6,8 @@ import {EventsOn} from '../../wailsjs/runtime/runtime'
 import GamesTable from './GamesTable.vue'
 import AchievementsPanel from './AchievementsPanel.vue'
 
-// Both pages read the same cached library and only differ in which games they show
-const props = defineProps<{ mode: 'perfect' | 'almost' }>()
+// All pages read the same cached library and only differ in which games they show
+const props = defineProps<{ mode: 'perfect' | 'almost' | 'hidden' }>()
 const emit = defineEmits<{ back: [] }>()
 
 const library = ref<main.Library | null>(null)
@@ -17,7 +17,7 @@ const error = ref('')
 const loading = ref(false)
 const confirming = ref(false)
 const minPercent = ref(80)
-// Games the user hid from Almost Perfect; they're listed again, dimmed, while showHidden is on
+// Games the user hid from Almost Perfect; they're listed again, in grey, while showHidden is on
 const hidden = ref(new Set<number>())
 const showHidden = ref(false)
 
@@ -68,7 +68,7 @@ onMounted(() => {
 })
 onUnmounted(() => stopListening())
 
-const title = computed(() => props.mode === 'perfect' ? 'Perfect Games' : 'Almost Perfect')
+const title = {perfect: 'Perfect Games', almost: 'Almost Perfect', hidden: 'Hidden Games'}[props.mode]
 
 // An empty or out-of-range input falls back to the nearest valid value
 const threshold = computed(() => Math.min(99, Math.max(1, Math.floor(minPercent.value) || 1)))
@@ -86,6 +86,10 @@ const games = computed(() => {
     // Also show games that lost their 100% to new achievements or sets, so they stand out as red rows
     const before = new Set(library.value?.perfectBefore ?? [])
     return (library.value?.games ?? []).filter(g => g.completed || before.has(g.appId))
+  }
+  if (props.mode === 'hidden') {
+    // Every hidden game, whatever the Almost Perfect threshold is
+    return (library.value?.games ?? []).filter(g => hidden.value.has(g.appId))
   }
   return showHidden.value ? almost.value : almost.value.filter(g => !hidden.value.has(g.appId))
 })
@@ -138,15 +142,15 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
       Red rows were 100% before, but new achievements or sets have been added since.
     </p>
 
-    <GamesTable v-if="games.length" :games="games" :show-progress="mode === 'almost'"
-                :hidden="mode === 'almost' ? hidden : undefined"
+    <GamesTable v-if="games.length" :games="games" :show-progress="mode !== 'perfect'"
+                :hidden="mode !== 'perfect' ? hidden : undefined"
                 @select="selected = $event"/>
-    <AchievementsPanel v-if="selected" :game="selected"
-                       :hidden="mode === 'almost' ? hidden.has(selected.appId) : undefined"
-                       @close="selected = null" @toggle-hidden="toggleHidden(selected)"/>
     <p v-else-if="library && !loading" class="hint">
-      {{ mode === 'perfect' ? 'No perfect games yet.' : `No unfinished games at ${threshold}% or more.` }}
+      {{ {perfect: 'No perfect games yet.', almost: `No unfinished games at ${threshold}% or more.`, hidden: 'No hidden games.'}[mode] }}
     </p>
+    <AchievementsPanel v-if="selected" :game="selected"
+                       :hidden="mode !== 'perfect' ? hidden.has(selected.appId) : undefined"
+                       @close="selected = null" @toggle-hidden="toggleHidden(selected)"/>
   </main>
 </template>
 
