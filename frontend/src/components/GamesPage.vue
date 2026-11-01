@@ -4,12 +4,14 @@ import {ClearCache, GetLibrary} from '../../wailsjs/go/main/App'
 import {main} from '../../wailsjs/go/models'
 import {EventsOn} from '../../wailsjs/runtime/runtime'
 import GamesTable from './GamesTable.vue'
+import AchievementsPanel from './AchievementsPanel.vue'
 
 // Both pages read the same cached library and only differ in which games they show
 const props = defineProps<{ mode: 'perfect' | 'almost' }>()
 const emit = defineEmits<{ back: [] }>()
 
 const library = ref<main.Library | null>(null)
+const selected = ref<main.GameStats | null>(null)
 const progress = ref('')
 const error = ref('')
 const loading = ref(false)
@@ -111,7 +113,8 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
       Red rows were 100% before, but new achievements or sets have been added since.
     </p>
 
-    <GamesTable v-if="games.length" :games="games" :show-progress="mode === 'almost'"/>
+    <GamesTable v-if="games.length" :games="games" :show-progress="mode === 'almost'" @select="selected = $event"/>
+    <AchievementsPanel v-if="selected" :game="selected" @close="selected = null"/>
     <p v-else-if="library && !loading" class="hint">
       {{ mode === 'perfect' ? 'No perfect games yet.' : `No unfinished games at ${threshold}% or more.` }}
     </p>

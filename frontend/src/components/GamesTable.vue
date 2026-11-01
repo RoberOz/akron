@@ -4,6 +4,8 @@ import {main} from '../../wailsjs/go/models'
 
 // showProgress adds the completion % and achievements-left columns and sorts by % by default
 const props = defineProps<{ games: main.GameStats[], showProgress?: boolean }>()
+// Rows of games with locked achievements can be clicked to see what's missing
+const emit = defineEmits<{ select: [game: main.GameStats] }>()
 
 type SortKey = 'name' | 'total' | 'percent' | 'playtime'
 const sortKey = ref<SortKey>(props.showProgress ? 'percent' : 'playtime')
@@ -55,7 +57,9 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
     </tr>
     </thead>
     <tbody>
-    <tr v-for="g in sorted" :key="g.appId" :class="g.completed && g.unlocked === g.total ? 'completed' : 'unfinished'">
+    <tr v-for="g in sorted" :key="g.appId"
+        :class="[g.completed && g.unlocked === g.total ? 'completed' : 'unfinished', {clickable: g.locked?.length}]"
+        @click="g.locked?.length && emit('select', g)">
       <td>{{ g.name }}</td>
       <td class="num">{{ g.unlocked }}/{{ g.total }}</td>
       <template v-if="showProgress">
@@ -118,6 +122,15 @@ tr.completed td {
 
 tr.unfinished td {
   background: rgba(192, 0, 0, .35);
+}
+
+tr.clickable {
+  cursor: pointer;
+}
+
+/* Only unfinished games have locked achievements, so clickable rows are always red */
+tr.clickable:hover td {
+  background: rgba(192, 0, 0, .55);
 }
 
 .num {

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -23,6 +24,15 @@ type GameStats struct {
 	SetsCompleted int    `json:"setsCompleted"`
 	Sets          int    `json:"sets"`
 	Completed     bool   `json:"completed"`
+	// Locked lists the achievements still missing in the counted sets; empty for 100% games
+	// and for games with nothing unlocked yet.
+	Locked []LockedAchievement `json:"locked,omitempty"`
+}
+
+type LockedAchievement struct {
+	Name        string `json:"name"`
+	Description string `json:"description"` // empty for hidden achievements
+	Icon        string `json:"icon"`        // Steam CDN URL, loaded live and never stored
 }
 
 // Perfect means 100%: Steam counts the game as completed and no achievements were added since.
@@ -69,37 +79,41 @@ func getOwnedGames(key, steamID string) ([]ownedGame, error) {
 // errPrivateGame means Steam hides this game's achievements, e.g. the game is marked private in the library.
 var errPrivateGame = errors.New("private game")
 
-// getUnlockedCount returns how many achievements are unlocked; total is 0 if the game has none.
+// playerAchievement is one achievement as the player sees it. Steam leaves the description empty
+// for hidden achievements that are still locked, so we don't spoil them either.
+type playerAchievement struct {
+	APIName     string `json:"apiname"`
+	Achieved    int    `json:"achieved"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
+// getPlayerAchievements returns all of a game's achievements (none if the game has no stats).
 // It also tells us whether Steam lets us see the game at all (errPrivateGame).
-func getUnlockedCount(key, steamID string, appID int) (unlocked, total int, err error) {
-	params := url.Values{"key": {key}, "steamid": {steamID}, "appid": {strconv.Itoa(appID)}}
+func getPlayerAchievements(key, steamID string, appID int) ([]playerAchievement, error) {
+	params := url.Values{"key": {key}, "steamid": {steamID}, "appid": {strconv.Itoa(appID)}, "l": {"english"}}
 	status, body, err := steamRequest("ISteamUserStats/GetPlayerAchievements/v1", params)
 	if err != nil {
-		return 0, 0, err
+		return nil, err
 	}
 	switch status {
 	case http.StatusOK:
 	case http.StatusBadRequest: // "Requested app has no stats"
-		return 0, 0, nil
+		return nil, nil
 	case http.StatusForbidden: // "Profile is not public", returned per game for games marked private
-		return 0, 0, errPrivateGame
+		return nil, errPrivateGame
 	default:
-		return 0, 0, fmt.Errorf("Unexpected response from Steam (HTTP %d). Try again later.", status)
+		return nil, fmt.Errorf("Unexpected response from Steam (HTTP %d). Try again later.", status)
 	}
 	var res struct {
 		PlayerStats struct {
-			Achievements []struct {
-				Achieved int `json:"achieved"`
-			} `json:"achievements"`
+			Achievements []playerAchievement `json:"achievements"`
 		} `json:"playerstats"`
 	}
 	if err := json.Unmarshal(body, &res); err != nil {
-		return 0, 0, errors.New("Could not read Steam's response.")
+		return nil, errors.New("Could not read Steam's response.")
 	}
-	for _, a := range res.PlayerStats.Achievements {
-		unlocked += a.Achieved
-	}
-	return unlocked, len(res.PlayerStats.Achievements), nil
+	return res.PlayerStats.Achievements, nil
 }
 
 func getUserSets(key, steamID string, appID int) (schemaHash int64, sets []userSet, err error) {
@@ -119,27 +133,54 @@ func getUserSets(key, steamID string, appID int) (schemaHash int64, sets []userS
 func getSetSchema(key string, appID int) (gameSchema, error) {
 	var res struct {
 		Response struct {
-			SchemaHash int64       `json:"schema_hash"`
-			Groups     []schemaSet `json:"groups"`
+			SchemaHash   int64       `json:"schema_hash"`
+			Groups       []schemaSet `json:"groups"`
+			Achievements []struct {
+				APIName  string `json:"internal_name"`
+				Set      int    `json:"groupid"`
+				Archived bool   `json:"archived"`
+				Icon     string `json:"icon"`
+			} `json:"achievements"`
 		} `json:"response"`
 	}
 	params := url.Values{"key": {key}, "appid": {strconv.Itoa(appID)}, "language": {"english"}}
 	if err := steamGet("IPlayerService/GetGameAchievements/v1", params, &res); err != nil {
 		return gameSchema{}, err
 	}
-	return gameSchema{Hash: res.Response.SchemaHash, Sets: res.Response.Groups}, nil
+	s := gameSchema{Hash: res.Response.SchemaHash, Sets: res.Response.Groups, Achievements: map[string]schemaAchievement{}}
+	for _, a := range res.Response.Achievements {
+		s.Achievements[a.APIName] = schemaAchievement{Set: a.Set, Archived: a.Archived, Icon: a.Icon}
+	}
+	return s, nil
+}
+
+// iconFilePattern guards the icon URL we build from Steam's data.
+var iconFilePattern = regexp.MustCompile(`^[A-Za-z0-9_-]+\.(jpg|png)$`)
+
+func iconURL(appID int, file string) string {
+	if !iconFilePattern.MatchString(file) {
+		return ""
+	}
+	return fmt.Sprintf("https://cdn.akamai.steamstatic.com/steamcommunity/public/images/apps/%d/%s", appID, file)
 }
 
 // scanGame decides completion with Steam's own per-set flag. Sets that are archived or have no
 // achievements are ignored; sets of unowned DLC are already missing from the user's data.
 func scanGame(key, steamID string, g ownedGame, schemas *schemaCache) (GameStats, error) {
 	stats := GameStats{AppID: g.AppID, Name: g.Name, Playtime: g.Playtime}
-	unlocked, total, err := getUnlockedCount(key, steamID, g.AppID)
-	if err != nil || unlocked == 0 {
-		// Nothing unlocked means no set can be complete, so the set requests are skipped
-		stats.Unlocked, stats.Total = unlocked, total
+	achievements, err := getPlayerAchievements(key, steamID, g.AppID)
+	if err != nil {
 		return stats, err
 	}
+	stats.Total = len(achievements)
+	for _, a := range achievements {
+		stats.Unlocked += a.Achieved
+	}
+	if stats.Unlocked == 0 {
+		// Nothing unlocked means no set can be complete, so the set requests are skipped
+		return stats, nil
+	}
+	stats.Unlocked, stats.Total = 0, 0
 
 	hash, userSets, err := getUserSets(key, steamID, g.AppID)
 	if err != nil {
@@ -158,11 +199,13 @@ func scanGame(key, steamID string, g ownedGame, schemas *schemaCache) (GameStats
 			needed[s.ID] = s.Needed
 		}
 	}
+	ownedSets := map[int]bool{}
 	for _, s := range userSets {
 		n, ok := needed[s.ID]
 		if !ok {
 			continue
 		}
+		ownedSets[s.ID] = true
 		stats.Sets++
 		stats.Unlocked += s.Done
 		stats.Total += n
@@ -171,6 +214,23 @@ func scanGame(key, steamID string, g ownedGame, schemas *schemaCache) (GameStats
 		}
 	}
 	stats.Completed = stats.Sets > 0 && stats.SetsCompleted == stats.Sets
+	if stats.Perfect() {
+		return stats, nil
+	}
+
+	// Keep what's still locked in the counted sets, so the app can show it without more requests
+	for _, a := range achievements {
+		s, ok := schema.Achievements[a.APIName]
+		if a.Achieved == 1 || !ok || s.Archived {
+			continue
+		}
+		if _, counted := needed[s.Set]; !counted || !ownedSets[s.Set] {
+			continue
+		}
+		stats.Locked = append(stats.Locked, LockedAchievement{
+			Name: a.Name, Description: a.Description, Icon: iconURL(g.AppID, s.Icon),
+		})
+	}
 	return stats, nil
 }
 
