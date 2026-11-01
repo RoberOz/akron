@@ -3,10 +3,10 @@ import {computed, ref} from 'vue'
 import {main} from '../../wailsjs/go/models'
 
 // showProgress adds the completion % and achievements-left columns and sorts by % by default.
-// hidden (appids) adds a hide/unhide button per row; hidden games are shown dimmed.
+// Games in hidden (appids) are shown dimmed.
 const props = defineProps<{ games: main.GameStats[], showProgress?: boolean, hidden?: Set<number> }>()
 // Rows of games with locked achievements can be clicked to see what's missing
-const emit = defineEmits<{ select: [game: main.GameStats], toggleHidden: [game: main.GameStats] }>()
+const emit = defineEmits<{ select: [game: main.GameStats] }>()
 
 type SortKey = 'name' | 'total' | 'percent' | 'playtime'
 const sortKey = ref<SortKey>(props.showProgress ? 'percent' : 'playtime')
@@ -55,7 +55,6 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
       </template>
       <th>Sets</th>
       <th class="sortable" @click="sortBy('playtime')">Playtime{{ arrow('playtime') }}</th>
-      <th v-if="hidden"></th>
     </tr>
     </thead>
     <tbody>
@@ -71,17 +70,6 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
       </template>
       <td class="num">{{ g.setsCompleted }}/{{ g.sets }}</td>
       <td class="num">{{ hours(g.playtime) }} h</td>
-      <td v-if="hidden" class="num">
-        <button class="hide" :title="hidden.has(g.appId) ? 'Show in list' : 'Hide from list'"
-                @click.stop="emit('toggleHidden', g)">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
-            <circle cx="12" cy="12" r="3"/>
-            <path v-if="!hidden.has(g.appId)" d="M3 3l18 18"/>
-          </svg>
-        </button>
-      </td>
     </tr>
     </tbody>
   </table>
@@ -154,19 +142,5 @@ tr.clickable:hover td {
 
 tr.dimmed td {
   opacity: .45;
-}
-
-.hide {
-  display: flex;
-  padding: 2px;
-  border: none;
-  background: none;
-  color: inherit;
-  opacity: .6;
-  cursor: pointer;
-}
-
-.hide:hover {
-  opacity: 1;
 }
 </style>

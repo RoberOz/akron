@@ -53,6 +53,7 @@ async function toggleHidden(g: main.GameStats) {
   try {
     await SetHidden(g.appId, hide)
     hide ? hidden.value.add(g.appId) : hidden.value.delete(g.appId)
+    selected.value = null
   } catch (e) {
     error.value = message(e)
   }
@@ -139,8 +140,10 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
 
     <GamesTable v-if="games.length" :games="games" :show-progress="mode === 'almost'"
                 :hidden="mode === 'almost' ? hidden : undefined"
-                @select="selected = $event" @toggle-hidden="toggleHidden"/>
-    <AchievementsPanel v-if="selected" :game="selected" @close="selected = null"/>
+                @select="selected = $event"/>
+    <AchievementsPanel v-if="selected" :game="selected"
+                       :hidden="mode === 'almost' ? hidden.has(selected.appId) : undefined"
+                       @close="selected = null" @toggle-hidden="toggleHidden(selected)"/>
     <p v-else-if="library && !loading" class="hint">
       {{ mode === 'perfect' ? 'No perfect games yet.' : `No unfinished games at ${threshold}% or more.` }}
     </p>

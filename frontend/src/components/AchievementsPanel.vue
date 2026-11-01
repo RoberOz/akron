@@ -2,8 +2,9 @@
 import {onMounted, onUnmounted, reactive} from 'vue'
 import {main} from '../../wailsjs/go/models'
 
-defineProps<{ game: main.GameStats }>()
-const emit = defineEmits<{ close: [] }>()
+// hidden is set only where games can be hidden (Almost Perfect); it adds a Hide / Show button
+defineProps<{ game: main.GameStats, hidden?: boolean }>()
+const emit = defineEmits<{ close: [], toggleHidden: [] }>()
 
 const onKey = (e: KeyboardEvent) => e.key === 'Escape' && emit('close')
 
@@ -28,7 +29,12 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
           <h2>{{ game.name }}</h2>
           <span class="hint">{{ game.locked?.length }} achievement(s) left</span>
         </div>
-        <button @click="$emit('close')">✕</button>
+        <div class="actions">
+          <button v-if="hidden !== undefined" class="toggle" @click="$emit('toggleHidden')">
+            {{ hidden ? 'Show in list' : 'Hide from list' }}
+          </button>
+          <button class="close" @click="$emit('close')">✕</button>
+        </div>
       </header>
       <ul>
         <li v-for="a in game.locked" :key="a.name" :class="{concealed: isConcealed(a), revealed: revealed.has(a.name)}"
@@ -97,12 +103,35 @@ h2 {
   margin: 0;
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 header button {
   border: none;
   background: none;
   color: inherit;
-  font-size: 18px;
   cursor: pointer;
+}
+
+.close {
+  font-size: 18px;
+}
+
+.toggle {
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 4px;
+  font: inherit;
+  font-size: .85em;
+  opacity: .8;
+}
+
+.toggle:hover {
+  opacity: 1;
 }
 
 ul {
