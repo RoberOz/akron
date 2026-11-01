@@ -21,9 +21,12 @@ function sortBy(key: SortKey) {
 
 const percent = (g: main.GameStats) => g.total ? g.unlocked / g.total * 100 : 0
 
+const search = ref('')
+
 const sorted = computed(() => {
   const dir = descending.value ? -1 : 1
-  return [...props.games].sort((a, b) => {
+  const query = search.value.trim().toLocaleLowerCase()
+  return props.games.filter(g => g.name.toLocaleLowerCase().includes(query)).sort((a, b) => {
     const k = sortKey.value
     const cmp = k === 'name' ? a.name.localeCompare(b.name)
         : k === 'percent' ? percent(a) - percent(b)
@@ -37,6 +40,7 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
 </script>
 
 <template>
+  <input v-model="search" class="search" type="text" placeholder="Search games…" spellcheck="false"/>
   <table>
     <thead>
     <tr>
@@ -63,9 +67,29 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
     </tr>
     </tbody>
   </table>
+  <p v-if="!sorted.length" class="hint">No games match "{{ search }}".</p>
 </template>
 
 <style scoped>
+.search {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 16px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 4px;
+  /* WebKitGTK (Linux) draws inputs with the GTK theme unless appearance is reset */
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, .06);
+  color: inherit;
+  font: inherit;
+}
+
+.search::placeholder {
+  color: rgba(255, 255, 255, .5);
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
