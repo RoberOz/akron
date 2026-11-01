@@ -47,20 +47,32 @@ const title = computed(() => props.mode === 'perfect' ? 'Perfect Games' : 'Almos
 // An empty or out-of-range input falls back to the nearest valid value
 const threshold = computed(() => Math.min(99, Math.max(1, Math.floor(minPercent.value) || 1)))
 
+// 100%: Steam counts the game as completed and nothing was added since (same rule as GameStats.Perfect in Go)
+const isPerfect = (g: main.GameStats) => g.completed && g.unlocked === g.total
+
 const games = computed(() => {
   const all = library.value?.games ?? []
   if (props.mode === 'perfect') {
-    return all.filter(g => g.completed)
+    // Also show games that lost their 100% to new achievements or sets, so they stand out as red rows
+    const before = new Set(library.value?.perfectBefore ?? [])
+    return all.filter(g => g.completed || before.has(g.appId))
   }
-  return all.filter(g => !g.completed && g.total > 0 && g.unlocked * 100 >= threshold.value * g.total)
+  return all.filter(g => !isPerfect(g) && g.total > 0 && g.unlocked * 100 >= threshold.value * g.total)
 })
+
+const perfectCount = computed(() => games.value.filter(isPerfect).length)
+const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length - perfectCount.value : 0)
 </script>
 
 <template>
   <main class="page">
     <button class="back" @click="$emit('back')">← Back</button>
     <header>
-      <h1>{{ title }} <span v-if="library" class="count">{{ games.length }}</span></h1>
+      <h1>
+        {{ title }}
+        <span v-if="library" class="count">{{ mode === 'perfect' ? perfectCount : games.length }}</span>
+        <span v-if="brokenCount" class="broken">{{ brokenCount }} broken</span>
+      </h1>
       <div class="actions">
         <span v-if="library" class="hint">Updated {{ new Date(library.fetchedAt * 1000).toLocaleString() }}</span>
         <button :disabled="loading || confirming" @click="confirming = true">
@@ -85,6 +97,9 @@ const games = computed(() => {
     <p v-if="error" class="error">{{ error }}</p>
     <p v-if="library?.privateGames" class="hint">
       {{ library.privateGames }} game(s) were skipped because Steam keeps their achievements private.
+    </p>
+    <p v-if="brokenCount" class="hint">
+      Red rows were 100% before, but new achievements or sets have been added since.
     </p>
 
     <GamesTable v-if="games.length" :games="games" :show-progress="mode === 'almost'"/>
@@ -113,6 +128,14 @@ header {
   border-radius: 4px;
   padding: 0 8px;
   font-size: .7em;
+  vertical-align: middle;
+}
+
+.broken {
+  border: 1px solid #C00000;
+  border-radius: 4px;
+  padding: 0 8px;
+  font-size: .5em;
   vertical-align: middle;
 }
 

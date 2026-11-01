@@ -55,7 +55,7 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
     </tr>
     </thead>
     <tbody>
-    <tr v-for="g in sorted" :key="g.appId" :class="g.completed ? 'completed' : 'unfinished'">
+    <tr v-for="g in sorted" :key="g.appId" :class="g.completed && g.unlocked === g.total ? 'completed' : 'unfinished'">
       <td>{{ g.name }}</td>
       <td class="num">{{ g.unlocked }}/{{ g.total }}</td>
       <template v-if="showProgress">

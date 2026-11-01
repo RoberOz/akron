@@ -25,6 +25,12 @@ type GameStats struct {
 	Completed     bool   `json:"completed"`
 }
 
+// Perfect means 100%: Steam counts the game as completed and no achievements were added since.
+// Steam keeps a set completed even when the developer later adds achievements to it.
+func (g GameStats) Perfect() bool {
+	return g.Completed && g.Unlocked == g.Total
+}
+
 type ownedGame struct {
 	AppID    int    `json:"appid"`
 	Name     string `json:"name"`

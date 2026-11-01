@@ -77,9 +77,10 @@ func (a *App) SaveProfile(steamID string) error {
 }
 
 type Library struct {
-	FetchedAt    int64       `json:"fetchedAt"` // Unix seconds
-	Games        []GameStats `json:"games"`
-	PrivateGames int         `json:"privateGames"`
+	FetchedAt     int64       `json:"fetchedAt"` // Unix seconds
+	Games         []GameStats `json:"games"`
+	PrivateGames  int         `json:"privateGames"`
+	PerfectBefore []int       `json:"perfectBefore"` // appids that were 100% at some point
 }
 
 // savedSteamID returns the saved profile's SteamID64, validated, since it is used in cache file names.
@@ -127,7 +128,20 @@ func (a *App) GetLibrary() (Library, error) {
 			return Library{}, err
 		}
 	}
-	return Library{FetchedAt: cache.FetchedAt.Unix(), Games: cache.Games, PrivateGames: cache.PrivateGames}, nil
+	history, err := recordPerfect(steamID, cache.Games)
+	if err != nil {
+		return Library{}, err
+	}
+	perfectBefore := []int{}
+	for appID := range history {
+		perfectBefore = append(perfectBefore, appID)
+	}
+	return Library{
+		FetchedAt:     cache.FetchedAt.Unix(),
+		Games:         cache.Games,
+		PrivateGames:  cache.PrivateGames,
+		PerfectBefore: perfectBefore,
+	}, nil
 }
 
 func loadAPIKey() (string, error) {
