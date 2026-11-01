@@ -70,15 +70,25 @@ onUnmounted(() => stopListening())
 
 const title = {perfect: 'Perfect Games', almost: 'Almost Perfect', hidden: 'Hidden Games'}[props.mode]
 
-// An empty or out-of-range input falls back to the nearest valid value
-const threshold = computed(() => Math.min(99, Math.max(1, Math.floor(minPercent.value) || 1)))
+// The input keeps only digits and caps the value at 100; an empty input counts as 0
+function setMinPercent(e: Event) {
+  const input = e.target as HTMLInputElement
+  const digits = input.value.replace(/\D/g, '')
+  input.value = digits && String(Math.min(100, Number(digits)))
+  minPercent.value = Number(input.value)
+}
+
+// Arrow keys step the value by 1, like a number input
+function stepMinPercent(step: number) {
+  minPercent.value = Math.min(100, Math.max(0, minPercent.value + step))
+}
 
 // 100%: Steam counts the game as completed and nothing was added since (same rule as GameStats.Perfect in Go)
 const isPerfect = (g: main.GameStats) => g.completed && g.unlocked === g.total
 
 // Unfinished games at or above the threshold, hidden ones included
 const almost = computed(() => (library.value?.games ?? [])
-    .filter(g => !isPerfect(g) && g.total > 0 && g.unlocked * 100 >= threshold.value * g.total))
+    .filter(g => !isPerfect(g) && g.total > 0 && g.unlocked * 100 >= minPercent.value * g.total))
 const hiddenCount = computed(() => almost.value.filter(g => hidden.value.has(g.appId)).length)
 
 const games = computed(() => {
@@ -118,7 +128,8 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
     <div v-if="mode === 'almost'" class="filters">
       <label class="threshold">
         At least
-        <input v-model.number="minPercent" type="number" min="1" max="99" step="1"/>
+        <input :value="minPercent" type="text" inputmode="numeric" maxlength="3" @input="setMinPercent"
+               @keydown.up.prevent="stepMinPercent(1)" @keydown.down.prevent="stepMinPercent(-1)"/>
         % of achievements unlocked
       </label>
       <label v-if="hiddenCount || showHidden">
@@ -146,7 +157,7 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
                 :hidden="mode !== 'perfect' ? hidden : undefined"
                 @select="selected = $event"/>
     <p v-else-if="library && !loading" class="hint">
-      {{ {perfect: 'No perfect games yet.', almost: `No unfinished games at ${threshold}% or more.`, hidden: 'No hidden games.'}[mode] }}
+      {{ {perfect: 'No perfect games yet.', almost: `No unfinished games at ${minPercent}% or more.`, hidden: 'No hidden games.'}[mode] }}
     </p>
     <AchievementsPanel v-if="selected" :game="selected"
                        :hidden="mode !== 'perfect' ? hidden.has(selected.appId) : undefined"
