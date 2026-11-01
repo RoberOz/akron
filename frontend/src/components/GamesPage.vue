@@ -7,7 +7,7 @@ import GamesTable from './GamesTable.vue'
 
 // Both pages read the same cached library and only differ in which games they show
 const props = defineProps<{ mode: 'perfect' | 'almost' }>()
-defineEmits<{ back: [] }>()
+const emit = defineEmits<{ back: [] }>()
 
 const library = ref<main.Library | null>(null)
 const progress = ref('')
@@ -16,20 +16,29 @@ const loading = ref(false)
 const confirming = ref(false)
 const minPercent = ref(80)
 
-async function load(clearCache: boolean) {
-  confirming.value = false
+const message = (e: unknown) => e instanceof Error ? e.message : String(e)
+
+async function load() {
   error.value = ''
   progress.value = ''
   loading.value = true
   try {
-    if (clearCache) {
-      await ClearCache()
-    }
     library.value = await GetLibrary()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = message(e)
   } finally {
     loading.value = false
+  }
+}
+
+// The library is rescanned the next time a page is opened
+async function clearCache() {
+  confirming.value = false
+  try {
+    await ClearCache()
+    emit('back')
+  } catch (e) {
+    error.value = message(e)
   }
 }
 
@@ -38,7 +47,7 @@ onMounted(() => {
   stopListening = EventsOn('scan:progress', (done: number, total: number) => {
     progress.value = `Scanning ${done} / ${total} games…`
   })
-  load(false)
+  load()
 })
 onUnmounted(() => stopListening())
 
@@ -88,8 +97,8 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
     </label>
 
     <div v-if="confirming" class="confirm">
-      <span>The cache will be cleared and your whole library will be scanned again. This can take a while.</span>
-      <button @click="load(true)">OK</button>
+      <span>The cache will be cleared. Your whole library will be scanned again the next time you open a page.</span>
+      <button @click="clearCache">OK</button>
       <button class="secondary" @click="confirming = false">Cancel</button>
     </div>
 
