@@ -1,12 +1,14 @@
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue'
-import {FindProfile, GetSavedProfile, SaveAPIKey, SaveProfile} from '../../wailsjs/go/main/App'
+import {ref} from 'vue'
+import {FindProfile, SaveAPIKey, SaveProfile} from '../../wailsjs/go/main/App'
 import {main} from '../../wailsjs/go/models'
 import {BrowserOpenURL} from '../../wailsjs/runtime/runtime'
 import ApiKeyForm from './ApiKeyForm.vue'
 import ProfileForm from './ProfileForm.vue'
 
-defineEmits<{ back: [] }>()
+// profile is the saved one, loaded by App; null if Steam couldn't be reached
+const props = defineProps<{ profile: main.Profile | null }>()
+const emit = defineEmits<{ back: [], changed: [profile: main.Profile] }>()
 
 const message = (e: unknown) => e instanceof Error ? e.message : String(e)
 
@@ -32,8 +34,8 @@ async function saveKey() {
 }
 
 // Profile: same find → confirm → save flow as the first setup
-const current = ref<main.Profile | null>(null)
-const input = ref('')
+// The profile field starts with the saved SteamID64
+const input = ref(props.profile?.steamId ?? '')
 const found = ref<main.Profile | null>(null)
 const profileError = ref('')
 const busy = ref(false)
@@ -56,15 +58,9 @@ const find = () => run(async () => {
 
 const confirm = () => run(async () => {
   await SaveProfile(found.value!.steamId)
-  current.value = found.value
+  emit('changed', found.value!)
   found.value = null
 })
-
-// The profile field starts with the saved SteamID64
-onMounted(() => run(async () => {
-  current.value = await GetSavedProfile()
-  input.value = current.value.steamId
-}))
 </script>
 
 <template>
@@ -84,16 +80,16 @@ onMounted(() => run(async () => {
     </p>
 
     <h2>Steam profile</h2>
-    <div v-if="current && !found" class="profile">
-      <img v-if="current.avatarUrl" :src="current.avatarUrl" alt="" width="48" height="48"/>
+    <div v-if="profile && !found" class="profile">
+      <img v-if="profile.avatarUrl" :src="profile.avatarUrl" alt="" width="48" height="48"/>
       <div>
-        <strong>{{ current.name }}</strong>
-        <div class="hint">{{ current.steamId }}</div>
+        <strong>{{ profile.name }}</strong>
+        <div class="hint">{{ profile.steamId }}</div>
       </div>
     </div>
 
     <ProfileForm v-if="!found" v-model="input" :busy="busy" placeholder="New profile link or SteamID64"
-                 :current="current?.steamId" @submit="find"/>
+                 :current="profile?.steamId" @submit="find"/>
 
     <template v-else>
       <p>Switch to this profile?</p>
