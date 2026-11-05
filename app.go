@@ -38,6 +38,10 @@ func (a *App) GetSetupStatus() (SetupStatus, error) {
 
 func (a *App) SaveAPIKey(key string) error {
 	key = strings.TrimSpace(key)
+	// Don't ask Steam to check the key that's already saved
+	if saved, err := loadAPIKey(); err == nil && saved == key {
+		return errors.New("This key is already saved.")
+	}
 	if err := checkAPIKey(key); err != nil {
 		return err
 	}
@@ -58,6 +62,19 @@ func (a *App) FindProfile(input string) (Profile, error) {
 		return Profile{}, err
 	}
 	steamID, err := resolveSteamID(key, input)
+	if err != nil {
+		return Profile{}, err
+	}
+	return getProfile(key, steamID)
+}
+
+// GetSavedProfile returns the saved profile's name and avatar for the settings page.
+func (a *App) GetSavedProfile() (Profile, error) {
+	steamID, err := savedSteamID()
+	if err != nil {
+		return Profile{}, err
+	}
+	key, err := loadAPIKey()
 	if err != nil {
 		return Profile{}, err
 	}

@@ -6,10 +6,11 @@ import ApiKeySetup from './components/ApiKeySetup.vue'
 import ProfileSetup from './components/ProfileSetup.vue'
 import Home from './components/Home.vue'
 import GamesPage from './components/GamesPage.vue'
+import Settings from './components/Settings.vue'
 
 const status = ref<main.SetupStatus | null>(null)
 const error = ref('')
-const page = ref<'home' | 'perfect' | 'almost' | 'hidden'>('home')
+const page = ref<'home' | 'perfect' | 'almost' | 'hidden' | 'settings'>('home')
 
 async function refresh() {
   try {
@@ -28,6 +29,7 @@ onMounted(refresh)
     <ApiKeySetup v-if="!status.hasApiKey" @saved="refresh"/>
     <ProfileSetup v-else-if="!status.hasProfile" @saved="refresh"/>
     <Home v-else-if="page === 'home'" @open="page = $event"/>
+    <Settings v-else-if="page === 'settings'" @back="page = 'home'"/>
     <GamesPage v-else :key="page" :mode="page" @back="page = 'home'"/>
   </template>
 </template>

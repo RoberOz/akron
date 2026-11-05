@@ -2,6 +2,7 @@
 import {ref} from 'vue'
 import {FindProfile, SaveProfile} from '../../wailsjs/go/main/App'
 import {main} from '../../wailsjs/go/models'
+import ProfileForm from './ProfileForm.vue'
 
 const emit = defineEmits<{ saved: [] }>()
 
@@ -39,11 +40,8 @@ const confirm = () => run(async () => {
 
     <template v-if="!profile">
       <p>Paste your Steam profile link or your SteamID64.</p>
-      <form @submit.prevent="find">
-        <input v-model="input" placeholder="https://steamcommunity.com/profiles/7656119…"
-               autocomplete="off" spellcheck="false" :disabled="busy"/>
-        <button type="submit" :disabled="busy || !input.trim()">{{ busy ? 'Searching…' : 'Find' }}</button>
-      </form>
+      <ProfileForm v-model="input" :busy="busy" placeholder="https://steamcommunity.com/profiles/7656119…"
+                   @submit="find"/>
     </template>
 
     <template v-else>

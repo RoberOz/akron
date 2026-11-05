@@ -2,6 +2,7 @@
 import {ref} from 'vue'
 import {SaveAPIKey} from '../../wailsjs/go/main/App'
 import {BrowserOpenURL} from '../../wailsjs/runtime/runtime'
+import ApiKeyForm from './ApiKeyForm.vue'
 
 const emit = defineEmits<{ saved: [] }>()
 
@@ -28,11 +29,8 @@ async function save() {
     <p class="step">Step 1 of 2</p>
     <h1>Welcome</h1>
     <p>Enter your Steam Web API key. It is stored only on this computer.</p>
-    <form @submit.prevent="save">
-      <input v-model="key" type="password" placeholder="Steam Web API key (32 characters)"
-             autocomplete="off" spellcheck="false" :disabled="saving"/>
-      <button type="submit" :disabled="saving || !key.trim()">{{ saving ? 'Checking…' : 'Next' }}</button>
-    </form>
+    <ApiKeyForm v-model="key" label="Next" :busy="saving" placeholder="Steam Web API key (32 characters)"
+                @submit="save"/>
     <p v-if="error" class="error">{{ error }}</p>
     <p class="hint">
       Don't have one? Get a free key at
@@ -40,9 +38,3 @@ async function save() {
     </p>
   </main>
 </template>
-
-<style scoped>
-input {
-  font-family: monospace;
-}
-</style>
