@@ -98,7 +98,7 @@ type Library struct {
 	Games         []GameStats `json:"games"`
 	PrivateGames  int         `json:"privateGames"`
 	PerfectBefore []int       `json:"perfectBefore"` // appids that were 100% at some point
-	Hidden        []int       `json:"hidden"`        // appids the user hid from Almost Perfect
+	Hidden        hiddenGames `json:"hidden"`        // games the user hid from Almost Perfect, appid → Unix time
 }
 
 // savedSteamID returns the saved profile's SteamID64, validated, since it is used in cache file names.

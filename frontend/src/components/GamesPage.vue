@@ -17,8 +17,9 @@ const error = ref('')
 const loading = ref(false)
 const confirming = ref(false)
 const minPercent = ref(80)
-// Games the user hid from Almost Perfect; they're listed again, in grey, while showHidden is on
-const hidden = ref(new Set<number>())
+// Games the user hid from Almost Perfect (appid → Unix time hidden); they're listed again, in grey,
+// while showHidden is on
+const hidden = ref(new Map<number, number>())
 const showHidden = ref(false)
 
 const message = (e: unknown) => e instanceof Error ? e.message : String(e)
@@ -29,7 +30,7 @@ async function load() {
   loading.value = true
   try {
     library.value = await GetLibrary()
-    hidden.value = new Set(library.value.hidden)
+    hidden.value = new Map(Object.entries(library.value.hidden ?? {}).map(([id, at]) => [Number(id), at]))
   } catch (e) {
     error.value = message(e)
   } finally {
@@ -52,7 +53,7 @@ async function toggleHidden(g: main.GameStats) {
   const hide = !hidden.value.has(g.appId)
   try {
     await SetHidden(g.appId, hide)
-    hide ? hidden.value.add(g.appId) : hidden.value.delete(g.appId)
+    hide ? hidden.value.set(g.appId, Math.floor(Date.now() / 1000)) : hidden.value.delete(g.appId)
     selected.value = null
   } catch (e) {
     error.value = message(e)
@@ -154,7 +155,7 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
     </p>
 
     <GamesTable v-if="games.length" :games="games" :show-progress="mode !== 'perfect'"
-                :hidden="mode !== 'perfect' ? hidden : undefined"
+                :hidden="mode !== 'perfect' ? hidden : undefined" :show-hidden-on="mode === 'hidden'"
                 @select="selected = $event"/>
     <p v-else-if="library && !loading" class="hint">
       {{ {perfect: 'No perfect games yet.', almost: `No unfinished games at ${minPercent}% or more.`, hidden: 'No hidden games.'}[mode] }}
