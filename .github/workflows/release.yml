@@ -58,9 +58,10 @@ jobs:
           go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
       - name: Build installer
         run: |
-          (cd frontend && npm install)
+          # The notices need the built frontend (Go embeds it), and the installer needs the notices
+          wails build -clean
           scripts/third-party-notices.sh build/notices
-          wails build -clean -nsis
+          wails build -nsis -s # -s: the frontend is already built
           # Wails only warns when it can't make the installer, so check it's there
           VERSION=$(sed -n 's/.*"productVersion": *"\([^"]*\)".*/\1/p' wails.json)
           mv build/bin/akron-amd64-installer.exe "build/bin/Akron-$VERSION-x86_64-setup.exe"
