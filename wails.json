@@ -11,6 +11,9 @@
     "email": "roberrudi006@gmail.com"
   },
   "info": {
-    "productVersion": "0.5.0"
+    "companyName": "Akron",
+    "productName": "Akron",
+    "copyright": "Copyright (c) 2026 Rober",
+    "productVersion": "0.5.1"
   }
 }

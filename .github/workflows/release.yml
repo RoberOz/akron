@@ -1,5 +1,5 @@
 # Publishing a release on GitHub builds the Linux AppImage on a supported Ubuntu (so it bundles an up-to-date
-# WebKitGTK) and attaches it to the release with a SHA256SUMS file.
+# WebKitGTK) and the Windows installer, and attaches them to the release with a SHA256SUMS file.
 name: Release
 
 on:
@@ -7,7 +7,7 @@ on:
     types: [published]
 
 permissions:
-  contents: write # only to attach files to the release
+  contents: read
 
 jobs:
   linux:
@@ -30,11 +30,61 @@ jobs:
           go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
       - name: Build AppImage
         run: scripts/build-appimage.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux
+          path: build/bin/Akron-*.AppImage
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install build dependencies
+        run: |
+          choco install nsis --version=3.13.0 -y --no-progress
+          echo "C:\Program Files (x86)\NSIS" >> "$GITHUB_PATH"
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+      - name: Build installer
+        run: |
+          (cd frontend && npm install)
+          scripts/third-party-notices.sh build/notices
+          wails build -clean -nsis
+          # Wails only warns when it can't make the installer, so check it's there
+          VERSION=$(sed -n 's/.*"productVersion": *"\([^"]*\)".*/\1/p' wails.json)
+          mv build/bin/akron-amd64-installer.exe "build/bin/Akron-$VERSION-x86_64-setup.exe"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: build/bin/Akron-*-setup.exe
+          if-no-files-found: error
+
+  release:
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # only to attach files to the release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }} # passed as data, never pasted into the script
         run: |
-          cd build/bin
-          sha256sum Akron-*.AppImage > SHA256SUMS
-          gh release upload "$TAG" Akron-*.AppImage SHA256SUMS --repo "$GITHUB_REPOSITORY"
+          cd dist
+          sha256sum Akron-* > SHA256SUMS
+          gh release upload "$TAG" Akron-* SHA256SUMS --repo "$GITHUB_REPOSITORY"

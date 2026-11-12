@@ -15,7 +15,9 @@ Download the latest version from [Releases](https://github.com/RoberOz/akron/rel
 to install. If it doesn't open, allow it to run first: right-click → *Properties* → *Allow executing file as
 program*, or `chmod +x Akron-*.AppImage`.
 
-**Windows**: coming soon.
+**Windows** (10 and 11, 64-bit): download `Akron-<version>-x86_64-setup.exe` and run it. It adds Akron to the Start
+menu and the desktop, and you can uninstall it from *Settings → Apps*. The installer isn't code-signed yet, so
+Windows may say *Windows protected your PC*: click *More info* → *Run anyway*.
 
 ## First start
 
@@ -54,7 +56,8 @@ program*, or `chmod +x Akron-*.AppImage`.
 The Linux AppImage also contains third-party libraries from Ubuntu (GTK, WebKitGTK, GLib and others, mostly
 LGPL) under their own licenses, and Akron itself includes Go and npm packages (Wails, Vue and others, MIT/BSD).
 Their license texts and source links are inside the AppImage, in `usr/share/doc/`
-(`akron/THIRD_PARTY_NOTICES.txt` lists them); run `./Akron-*.AppImage --appimage-extract` to see them.
+(`akron/THIRD_PARTY_NOTICES.txt` lists them); run `./Akron-*.AppImage --appimage-extract` to see them. On Windows
+they're in the `licenses` folder where Akron is installed.
 WebKitGTK is modified only in its built-in paths, so it finds its helper processes inside the AppImage
 ([scripts/build-appimage.sh](scripts/build-appimage.sh)). The Nunito font is under the
 [SIL Open Font License](frontend/src/assets/fonts/OFL.txt).

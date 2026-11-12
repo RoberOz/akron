@@ -87,7 +87,6 @@ sed -i 's|^exec "\$this_dir"/AppRun.wrapped|source "$this_dir"/apprun-hooks/"akr
 DOC=$APPDIR/usr/share/doc
 NOTICES=$DOC/akron/THIRD_PARTY_NOTICES.txt
 mkdir -p "$DOC/akron"
-cp LICENSE "$DOC/akron/LICENSE"
 cat > "$NOTICES" <<EOF
 Akron bundles the libraries below from Ubuntu $(lsb_release -rs) packages, under their own licenses.
 Each package's license is in usr/share/doc/<package>/copyright; its source is at the link next to it.
@@ -117,25 +116,8 @@ echo "AppImage runtime (MIT)  https://github.com/AppImage/type2-runtime" >> "$NO
 # Files no package owns (e.g. caches the GTK plugin generates) carry no license; list them to check by hand
 [ ${#UNKNOWN[@]} -eq 0 ] || printf 'Not from a package, check: %s\n' "${UNKNOWN[@]}" >&2
 
-# The Go modules compiled into akron and the npm packages in its frontend (MIT/BSD/…) need their notices too
-license_of() { find "$1" -maxdepth 1 -type f -iregex '.*/\(licen[cs]e\|copying\|notice\)[^/]*' | sort | head -n 1; }
-echo -e "\nCompiled into Akron (licenses in usr/share/doc/akron/go and usr/share/doc/akron/npm):" >> "$NOTICES"
-mkdir -p "$DOC/akron/go/std" && cp "$(go env GOROOT)/LICENSE" "$DOC/akron/go/std/"
-echo "Go standard library $(go env GOVERSION)" >> "$NOTICES"
-go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' . | sort -u |
-  while read -r mod ver dir; do
-    lic=$(license_of "$dir")
-    [ -n "$lic" ] || { echo "No license file in Go module $mod" >&2; exit 1; }
-    mkdir -p "$DOC/akron/go/$mod" && cp "$lic" "$DOC/akron/go/$mod/"
-    echo "$mod $ver" >> "$NOTICES"
-  done
-(cd frontend && npm ls --omit=dev --all --parseable) | tail -n +2 | sort -u | while read -r dir; do
-  name=$(node -p 'const p = require(process.argv[1] + "/package.json"); p.name + " " + p.version' "$dir")
-  lic=$(license_of "$dir")
-  [ -n "$lic" ] || { echo "No license file in npm package $name" >&2; exit 1; }
-  mkdir -p "$DOC/akron/npm/${name% *}" && cp "$lic" "$DOC/akron/npm/${name% *}/"
-  echo "$name" >> "$NOTICES"
-done
+# Akron's own license and the Go modules and npm packages compiled into it
+scripts/third-party-notices.sh "$DOC/akron"
 
 # 5. Pack it
 (cd "$WORK" && linuxdeploy-x86_64.AppImage --appdir AppDir --output appimage)
