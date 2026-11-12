@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <!-- Only the app's own scripts run, images come only from Steam's CDN, nothing else is contacted.
+         ws://localhost is for `wails dev` (hot reload); inline styles are for Vue :style bindings. -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.steamstatic.com; font-src 'self'; connect-src 'self' ws://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"/>
     <title>Akron</title>
 </head>
 <body>

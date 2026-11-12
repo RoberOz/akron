@@ -10,8 +10,10 @@ Thumbs.db
 *.log
 npm-debug.log*
 
-# Build output; Wails regenerates the default icons/manifests in build/ on every build
-build/
+# Build output; Wails regenerates the default icons/manifests in build/ on every build,
+# except the app icon, which is ours (Wails makes the other icon sizes from it)
+build/*
+!build/appicon.png
 frontend/dist
 node_modules
 

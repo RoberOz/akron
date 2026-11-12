@@ -36,7 +36,7 @@ export function formatDate(unix: number) {
       dateSettings.dateFormat as 'dmy' | 'mdy' | 'ymd']
 }
 
-export function formatTime(unix: number) {
+function formatTime(unix: number) {
   // en-GB / en-US give a plain 23:04 / 11:04 PM; the system locale decides when the format isn't set
   const loc = {'24': 'en-GB', '12': 'en-US'}[dateSettings.timeFormat] ?? locale()
   return new Date(unix * 1000).toLocaleTimeString(loc, {timeZone: timeZone(), hour: '2-digit', minute: '2-digit'})
