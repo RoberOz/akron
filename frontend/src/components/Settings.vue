@@ -1,16 +1,36 @@
 <script lang="ts" setup>
-import {ref} from 'vue'
-import {FindProfile, SaveAPIKey, SaveProfile} from '../../wailsjs/go/main/App'
+import {onMounted, ref} from 'vue'
+import {FindProfile, GetVersion, SaveAPIKey, SaveProfile, SetHideInfo} from '../../wailsjs/go/main/App'
 import {main} from '../../wailsjs/go/models'
 import {BrowserOpenURL} from '../../wailsjs/runtime/runtime'
 import ApiKeyForm from './ApiKeyForm.vue'
 import ProfileForm from './ProfileForm.vue'
+import AvatarPlaceholder from './AvatarPlaceholder.vue'
 
 // profile is the saved one, loaded by App; null if Steam couldn't be reached
 const props = defineProps<{ profile: main.Profile | null }>()
 const emit = defineEmits<{ back: [], changed: [profile: main.Profile] }>()
+// Masks the saved profile's name, avatar and IDs; a profile being switched to stays visible
+const hideInfo = defineModel<boolean>('hideInfo', {required: true})
 
 const message = (e: unknown) => e instanceof Error ? e.message : String(e)
+
+const hideError = ref('')
+
+const version = ref('')
+onMounted(async () => version.value = await GetVersion())
+
+async function toggleHideInfo(e: Event) {
+  const box = e.target as HTMLInputElement
+  hideError.value = ''
+  try {
+    await SetHideInfo(box.checked)
+    hideInfo.value = box.checked
+  } catch (err) {
+    hideError.value = message(err)
+    box.checked = hideInfo.value
+  }
+}
 
 // API key: the saved key is never sent here, only replaced
 const key = ref('')
@@ -81,15 +101,22 @@ const confirm = () => run(async () => {
 
     <h2>Steam profile</h2>
     <div v-if="profile && !found" class="profile">
-      <img v-if="profile.avatarUrl" :src="profile.avatarUrl" alt="" width="48" height="48"/>
+      <AvatarPlaceholder v-if="hideInfo" :size="48"/>
+      <img v-else-if="profile.avatarUrl" :src="profile.avatarUrl" alt="" width="48" height="48"/>
       <div>
-        <strong>{{ profile.name }}</strong>
-        <div class="hint">{{ profile.steamId }}</div>
+        <template v-if="hideInfo">
+          <div><span class="redacted" style="width: 90px"></span></div>
+          <div class="hint"><span class="redacted" style="width: 140px"></span></div>
+        </template>
+        <template v-else>
+          <strong>{{ profile.name }}</strong>
+          <div class="hint">{{ profile.steamId }}</div>
+        </template>
       </div>
     </div>
 
     <ProfileForm v-if="!found" v-model="input" :busy="busy" placeholder="New profile link or SteamID64"
-                 :current="profile?.steamId" @submit="find"/>
+                 :current="profile?.steamId" :masked="hideInfo" @submit="find"/>
 
     <template v-else>
       <p>Switch to this profile?</p>
@@ -106,6 +133,19 @@ const confirm = () => run(async () => {
       </form>
     </template>
     <p v-if="profileError" class="error">{{ profileError }}</p>
+
+    <h2>Privacy</h2>
+    <label class="toggle">
+      <span>
+        <strong>Hide my info</strong>
+        <span class="hint">Masks your name, avatar and SteamID on screen, e.g. while streaming.</span>
+      </span>
+      <input type="checkbox" role="switch" :checked="hideInfo" @change="toggleHideInfo"/>
+      <span class="switch" aria-hidden="true"></span>
+    </label>
+    <p v-if="hideError" class="error">{{ hideError }}</p>
+
+    <p v-if="version" class="hint version">Akron v{{ version }}</p>
   </main>
 </template>
 
@@ -128,6 +168,71 @@ h2 {
 
 .profile img {
   border-radius: 4px;
+}
+
+/* A settings row with a sliding switch; the real checkbox is hidden but still keyboard-focusable */
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .08);
+  cursor: pointer;
+}
+
+.toggle > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .2);
+  transition: background .15s;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  transition: transform .15s;
+}
+
+.toggle input:checked + .switch {
+  background: #70AD47;
+}
+
+.toggle input:checked + .switch::after {
+  transform: translateX(18px);
+}
+
+.toggle input:focus-visible + .switch {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+.version {
+  margin-top: 32px;
+}
+
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
 }
 
 .back {

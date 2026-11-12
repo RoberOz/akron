@@ -9,5 +9,8 @@
   "author": {
     "name": "Rober",
     "email": "roberrudi006@gmail.com"
+  },
+  "info": {
+    "productVersion": "0.4.1"
   }
 }

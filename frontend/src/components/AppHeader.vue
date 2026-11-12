@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import {main} from '../../wailsjs/go/models'
+import AvatarPlaceholder from './AvatarPlaceholder.vue'
 
 // profile is null until it loads, or if Steam couldn't be reached; then only the name and gear show
-defineProps<{ profile: main.Profile | null }>()
+// hideInfo swaps the name and avatar for placeholders
+defineProps<{ profile: main.Profile | null, hideInfo: boolean }>()
 defineEmits<{ home: [], settings: [] }>()
 </script>
 
@@ -11,8 +13,10 @@ defineEmits<{ home: [], settings: [] }>()
     <button class="home" @click="$emit('home')">Akron</button>
     <div class="right">
       <div v-if="profile" class="profile">
-        <img v-if="profile.avatarUrl" :src="profile.avatarUrl" alt="" width="28" height="28"/>
-        <span>{{ profile.name }}</span>
+        <AvatarPlaceholder v-if="hideInfo" :size="28"/>
+        <img v-else-if="profile.avatarUrl" :src="profile.avatarUrl" alt="" width="28" height="28"/>
+        <span v-if="hideInfo" class="redacted" style="width: 72px"></span>
+        <span v-else>{{ profile.name }}</span>
       </div>
       <button title="Settings" aria-label="Settings" @click="$emit('settings')">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"

@@ -14,6 +14,8 @@ const error = ref('')
 const page = ref<'home' | 'perfect' | 'almost' | 'hidden' | 'settings'>('home')
 // The saved profile, loaded once for the header and settings; stays null if Steam can't be reached
 const profile = ref<main.Profile | null>(null)
+// "Hide my info": masks the profile name, avatar and IDs on screen
+const hideInfo = ref(false)
 
 async function refresh() {
   try {
@@ -22,6 +24,7 @@ async function refresh() {
     error.value = e instanceof Error ? e.message : String(e)
     return
   }
+  hideInfo.value = status.value.hideInfo
   if (status.value.hasApiKey && status.value.hasProfile) {
     profile.value = await GetSavedProfile().catch(() => null)
   }
@@ -36,9 +39,10 @@ onMounted(refresh)
     <ApiKeySetup v-if="!status.hasApiKey" @saved="refresh"/>
     <ProfileSetup v-else-if="!status.hasProfile" @saved="refresh"/>
     <template v-else>
-      <AppHeader :profile="profile" @home="page = 'home'" @settings="page = 'settings'"/>
+      <AppHeader :profile="profile" :hide-info="hideInfo" @home="page = 'home'" @settings="page = 'settings'"/>
       <Home v-if="page === 'home'" @open="page = $event"/>
-      <Settings v-else-if="page === 'settings'" :profile="profile" @changed="profile = $event" @back="page = 'home'"/>
+      <Settings v-else-if="page === 'settings'" v-model:hide-info="hideInfo" :profile="profile"
+                @changed="profile = $event" @back="page = 'home'"/>
       <GamesPage v-else :key="page" :mode="page" @back="page = 'home'"/>
     </template>
   </template>

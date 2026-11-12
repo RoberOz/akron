@@ -25,6 +25,7 @@ func (a *App) startup(ctx context.Context) {
 type SetupStatus struct {
 	HasAPIKey  bool `json:"hasApiKey"`
 	HasProfile bool `json:"hasProfile"`
+	HideInfo   bool `json:"hideInfo"`
 }
 
 // GetSetupStatus reports which setup steps are done. The key itself is never sent to the frontend.
@@ -33,7 +34,17 @@ func (a *App) GetSetupStatus() (SetupStatus, error) {
 	if err != nil {
 		return SetupStatus{}, err
 	}
-	return SetupStatus{HasAPIKey: cfg.SteamAPIKey != "", HasProfile: cfg.SteamID != ""}, nil
+	return SetupStatus{HasAPIKey: cfg.SteamAPIKey != "", HasProfile: cfg.SteamID != "", HideInfo: cfg.HideInfo}, nil
+}
+
+// SetHideInfo saves whether the profile name, avatar and IDs are masked on screen.
+func (a *App) SetHideInfo(hide bool) error {
+	cfg, err := loadConfig()
+	if err != nil {
+		return err
+	}
+	cfg.HideInfo = hide
+	return saveConfig(cfg)
 }
 
 func (a *App) SaveAPIKey(key string) error {

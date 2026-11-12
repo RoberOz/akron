@@ -10,6 +10,7 @@ import (
 type Config struct {
 	SteamAPIKey string `json:"steam_api_key"`
 	SteamID     string `json:"steam_id"`
+	HideInfo    bool   `json:"hide_info,omitempty"` // mask the profile name, avatar and IDs on screen
 }
 
 // configPath returns %AppData%\akron\config.json on Windows, ~/.config/akron/config.json on Linux.
