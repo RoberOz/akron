@@ -19,6 +19,8 @@ program*, or `chmod +x Akron-*.AppImage`.
 menu and the desktop, and you can uninstall it from *Settings → Apps*. The installer isn't code-signed yet, so
 Windows may say *Windows protected your PC*: click *More info* → *Run anyway*.
 
+When it starts, Akron asks GitHub whether there's a new version and, if so, offers to update itself.
+
 ## First start
 
 1. Get a free API key: <https://steamcommunity.com/dev/apikey>

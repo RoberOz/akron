@@ -9,6 +9,7 @@ import AppHeader from './components/AppHeader.vue'
 import Home from './components/Home.vue'
 import GamesPage from './components/GamesPage.vue'
 import Settings from './components/Settings.vue'
+import UpdateBanner from './components/UpdateBanner.vue'
 
 const status = ref<main.SetupStatus | null>(null)
 const error = ref('')
@@ -37,6 +38,7 @@ onMounted(refresh)
 </script>
 
 <template>
+  <UpdateBanner/>
   <p v-if="error" class="error">Could not read config: {{ error }}</p>
   <template v-else-if="status">
     <ApiKeySetup v-if="!status.hasApiKey" @saved="refresh"/>

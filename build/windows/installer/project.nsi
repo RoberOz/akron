@@ -87,6 +87,17 @@ Function .onInit
    !insertmacro wails.checkArchitecture
 FunctionEnd
 
+# Akron's in-app update runs this installer with /S /relaunch: start Akron again when done, through Explorer so
+# it runs as the user, not as admin
+Function .onInstSuccess
+    ${GetParameters} $0
+    ClearErrors
+    ${GetOptions} $0 "/relaunch" $1
+    ${IfNot} ${Errors}
+        Exec '"$WINDIR\explorer.exe" "$INSTDIR\${PRODUCT_EXECUTABLE}"'
+    ${EndIf}
+FunctionEnd
+
 Section
     !insertmacro wails.setShellContext
 
