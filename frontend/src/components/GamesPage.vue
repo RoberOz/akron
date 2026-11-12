@@ -3,6 +3,7 @@ import {computed, onMounted, onUnmounted, ref} from 'vue'
 import {ClearCache, GetLibrary, SetHidden} from '../../wailsjs/go/main/App'
 import {main} from '../../wailsjs/go/models'
 import {EventsOn} from '../../wailsjs/runtime/runtime'
+import {formatDateTime} from '../dates'
 import GamesTable from './GamesTable.vue'
 import AchievementsPanel from './AchievementsPanel.vue'
 
@@ -119,7 +120,7 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
         <span v-if="brokenCount" class="broken">{{ brokenCount }} broken</span>
       </h1>
       <div class="actions">
-        <span v-if="library" class="hint">Updated {{ new Date(library.fetchedAt * 1000).toLocaleString() }}</span>
+        <span v-if="library" class="hint">Updated {{ formatDateTime(library.fetchedAt) }}</span>
         <button :disabled="loading || confirming" @click="confirming = true">
           {{ loading ? 'Scanning…' : 'Clear cache' }}
         </button>
@@ -156,6 +157,7 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
 
     <GamesTable v-if="games.length" :games="games" :show-progress="mode !== 'perfect'"
                 :hidden="mode !== 'perfect' ? hidden : undefined" :show-hidden-on="mode === 'hidden'"
+                :show-perfected-on="mode === 'perfect'"
                 @select="selected = $event"/>
     <p v-else-if="library && !loading" class="hint">
       {{ {perfect: 'No perfect games yet.', almost: `No unfinished games at ${minPercent}% or more.`, hidden: 'No hidden games.'}[mode] }}

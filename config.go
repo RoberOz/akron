@@ -11,6 +11,10 @@ type Config struct {
 	SteamAPIKey string `json:"steam_api_key"`
 	SteamID     string `json:"steam_id"`
 	HideInfo    bool   `json:"hide_info,omitempty"` // mask the profile name, avatar and IDs on screen
+	// How dates are shown; empty means detected from the system
+	TimeZone   string `json:"time_zone,omitempty"`   // IANA name, e.g. "America/New_York"
+	DateFormat string `json:"date_format,omitempty"` // "dmy", "mdy" or "ymd"
+	TimeFormat string `json:"time_format,omitempty"` // "24" or "12"
 }
 
 // configPath returns %AppData%\akron\config.json on Windows, ~/.config/akron/config.json on Linux.

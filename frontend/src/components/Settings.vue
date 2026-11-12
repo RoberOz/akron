@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue'
-import {FindProfile, GetVersion, SaveAPIKey, SaveProfile, SetHideInfo} from '../../wailsjs/go/main/App'
+import {FindProfile, GetVersion, SaveAPIKey, SaveDateSettings, SaveProfile, SetHideInfo} from '../../wailsjs/go/main/App'
+import {dateSettings, formatDateTime, timeZones} from '../dates'
 import {main} from '../../wailsjs/go/models'
 import {BrowserOpenURL} from '../../wailsjs/runtime/runtime'
 import ApiKeyForm from './ApiKeyForm.vue'
@@ -29,6 +30,23 @@ async function toggleHideInfo(e: Event) {
   } catch (err) {
     hideError.value = message(err)
     box.checked = hideInfo.value
+  }
+}
+
+// Date & time: "" (Auto) follows the system; a change is saved right away
+const systemTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+const now = Math.floor(Date.now() / 1000)
+const dateError = ref('')
+
+async function setDate(field: 'timeZone' | 'dateFormat' | 'timeFormat', e: Event) {
+  const select = e.target as HTMLSelectElement
+  dateError.value = ''
+  try {
+    await SaveDateSettings({...dateSettings, [field]: select.value})
+    dateSettings[field] = select.value
+  } catch (err) {
+    dateError.value = message(err)
+    select.value = dateSettings[field]
   }
 }
 
@@ -134,6 +152,36 @@ const confirm = () => run(async () => {
     </template>
     <p v-if="profileError" class="error">{{ profileError }}</p>
 
+    <h2>Date &amp; Time</h2>
+    <div class="card">
+      <label class="row">
+        <span>Time zone</span>
+        <select :value="dateSettings.timeZone" @change="setDate('timeZone', $event)">
+          <option value="">Auto ({{ systemTimeZone }})</option>
+          <option v-for="z in timeZones" :key="z" :value="z">{{ z }}</option>
+        </select>
+      </label>
+      <label class="row">
+        <span>Date format</span>
+        <select :value="dateSettings.dateFormat" @change="setDate('dateFormat', $event)">
+          <option value="">Auto (system)</option>
+          <option value="dmy">DD.MM.YYYY</option>
+          <option value="mdy">MM/DD/YYYY</option>
+          <option value="ymd">YYYY-MM-DD</option>
+        </select>
+      </label>
+      <label class="row">
+        <span>Time format</span>
+        <select :value="dateSettings.timeFormat" @change="setDate('timeFormat', $event)">
+          <option value="">Auto (system)</option>
+          <option value="24">24-hour (23:04)</option>
+          <option value="12">12-hour (11:04 PM)</option>
+        </select>
+      </label>
+      <p class="hint preview">Now: {{ formatDateTime(now) }}</p>
+    </div>
+    <p v-if="dateError" class="error">{{ dateError }}</p>
+
     <h2>Privacy</h2>
     <label class="toggle">
       <span>
@@ -222,6 +270,56 @@ h2 {
 .toggle input:focus-visible + .switch {
   outline: 2px solid white;
   outline-offset: 2px;
+}
+
+/* Settings rows in a card, like the Hide my info switch */
+.card {
+  margin-top: 8px;
+  padding: 4px 16px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .08);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.preview {
+  margin: 0;
+  padding: 10px 0;
+}
+
+/* WebKitGTK (Linux) draws selects with the GTK theme unless appearance is reset, like the search box */
+select {
+  width: 55%;
+  padding: 7px 32px 7px 10px;
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, .06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+select:hover {
+  border-color: rgba(255, 255, 255, .3);
+}
+
+select:focus {
+  border-color: #70AD47;
+  outline: none;
+}
+
+select option {
+  background: rgb(27, 38, 54);
+  color: white;
 }
 
 .version {

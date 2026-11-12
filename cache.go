@@ -12,7 +12,7 @@ import (
 const (
 	cacheTTL = 24 * time.Hour
 	// Bump when GameStats changes meaning, so older caches are rescanned instead of misread
-	cacheVersion = 5
+	cacheVersion = 6
 )
 
 // scanCache is the last library scan of one profile. It holds only public Steam data, never the API key.

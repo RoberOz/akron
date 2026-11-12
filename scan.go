@@ -24,6 +24,9 @@ type GameStats struct {
 	SetsCompleted int    `json:"setsCompleted"`
 	Sets          int    `json:"sets"`
 	Completed     bool   `json:"completed"`
+	// PerfectedAt is when the game became 100% (the last unlock in the counted sets, Unix seconds);
+	// 0 unless the game is 100% now
+	PerfectedAt int64 `json:"perfectedAt,omitempty"`
 	// Locked lists the achievements still missing in the counted sets; empty for 100% games
 	// and for games with nothing unlocked yet.
 	Locked []LockedAchievement `json:"locked,omitempty"`
@@ -89,6 +92,7 @@ var errPrivateGame = errors.New("private game")
 type playerAchievement struct {
 	APIName     string `json:"apiname"`
 	Achieved    int    `json:"achieved"`
+	UnlockTime  int64  `json:"unlocktime"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
 }
@@ -249,17 +253,23 @@ func scanGame(key, steamID string, g ownedGame, schemas *schemaCache) (GameStats
 		}
 	}
 	stats.Completed = stats.Sets > 0 && stats.SetsCompleted == stats.Sets
-	if stats.Perfect() {
-		return stats, nil
-	}
+	perfect := stats.Perfect()
 
-	// Keep what's still locked in the counted sets, so the app can show it without more requests
+	// For a 100% game, note its last unlock; otherwise keep what's still locked, so the app can show
+	// either without more requests. Only achievements in the counted sets matter.
 	for _, a := range achievements {
 		s, ok := schema.Achievements[a.APIName]
-		if a.Achieved == 1 || !ok || s.Archived {
+		if !ok || s.Archived {
 			continue
 		}
 		if _, counted := needed[s.Set]; !counted || !ownedSets[s.Set] {
+			continue
+		}
+		if perfect {
+			stats.PerfectedAt = max(stats.PerfectedAt, a.UnlockTime)
+			continue
+		}
+		if a.Achieved == 1 {
 			continue
 		}
 		description := a.Description

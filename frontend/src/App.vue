@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue'
-import {GetSavedProfile, GetSetupStatus} from '../wailsjs/go/main/App'
+import {GetDateSettings, GetSavedProfile, GetSetupStatus} from '../wailsjs/go/main/App'
+import {setDateSettings} from './dates'
 import {main} from '../wailsjs/go/models'
 import ApiKeySetup from './components/ApiKeySetup.vue'
 import ProfileSetup from './components/ProfileSetup.vue'
@@ -25,6 +26,8 @@ async function refresh() {
     return
   }
   hideInfo.value = status.value.hideInfo
+  // Dates fall back to the system's style if the settings can't be read
+  await GetDateSettings().then(setDateSettings).catch(() => {})
   if (status.value.hasApiKey && status.value.hasProfile) {
     profile.value = await GetSavedProfile().catch(() => null)
   }

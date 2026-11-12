@@ -1,16 +1,19 @@
 <script lang="ts" setup>
 import {computed, ref} from 'vue'
 import {main} from '../../wailsjs/go/models'
+import {formatDate, formatDateTime} from '../dates'
 
 // showProgress adds the completion % and achievements-left columns and sorts by % by default.
 // Games in hidden (appid → Unix time hidden) get grey rows; showHiddenOn adds the date they were hidden.
+// showPerfectedOn adds the date each game became 100% ("—" for games that aren't anymore).
 const props = defineProps<{
-  games: main.GameStats[], showProgress?: boolean, hidden?: Map<number, number>, showHiddenOn?: boolean
+  games: main.GameStats[], showProgress?: boolean, hidden?: Map<number, number>, showHiddenOn?: boolean,
+  showPerfectedOn?: boolean
 }>()
 // Rows of games with locked achievements can be clicked to see what's missing
 const emit = defineEmits<{ select: [game: main.GameStats] }>()
 
-type SortKey = 'name' | 'total' | 'percent' | 'playtime' | 'hiddenOn'
+type SortKey = 'name' | 'total' | 'percent' | 'playtime' | 'hiddenOn' | 'perfectedOn'
 const sortKey = ref<SortKey>(props.showProgress ? 'percent' : 'playtime')
 const descending = ref(true)
 
@@ -26,6 +29,7 @@ function sortBy(key: SortKey) {
 
 const percent = (g: main.GameStats) => g.total ? g.unlocked / g.total * 100 : 0
 const hiddenOn = (g: main.GameStats) => props.hidden?.get(g.appId) ?? 0
+const perfectedOn = (g: main.GameStats) => g.perfectedAt ?? 0
 
 const search = ref('')
 
@@ -37,15 +41,14 @@ const sorted = computed(() => {
     const cmp = k === 'name' ? a.name.localeCompare(b.name)
         : k === 'percent' ? percent(a) - percent(b)
             : k === 'hiddenOn' ? hiddenOn(a) - hiddenOn(b)
-                : a[k] - b[k]
+                : k === 'perfectedOn' ? perfectedOn(a) - perfectedOn(b)
+                    : a[k] - b[k]
     return cmp * dir
   })
 })
 
 const arrow = (key: SortKey) => sortKey.value === key ? (descending.value ? ' ▼' : ' ▲') : ''
 const hours = (minutes: number) => (minutes / 60).toFixed(1)
-// e.g. 05.11.2026, matching the dotted numbers elsewhere
-const date = (unix: number) => new Date(unix * 1000).toLocaleDateString('tr-TR')
 </script>
 
 <template>
@@ -62,6 +65,9 @@ const date = (unix: number) => new Date(unix * 1000).toLocaleDateString('tr-TR')
       <th>Sets</th>
       <th class="sortable" @click="sortBy('playtime')">Playtime{{ arrow('playtime') }}</th>
       <th v-if="showHiddenOn" class="sortable" @click="sortBy('hiddenOn')">Hidden on{{ arrow('hiddenOn') }}</th>
+      <th v-if="showPerfectedOn" class="sortable" @click="sortBy('perfectedOn')">
+        Perfected on{{ arrow('perfectedOn') }}
+      </th>
     </tr>
     </thead>
     <tbody>
@@ -77,7 +83,8 @@ const date = (unix: number) => new Date(unix * 1000).toLocaleDateString('tr-TR')
       </template>
       <td class="num">{{ g.setsCompleted }}/{{ g.sets }}</td>
       <td class="num">{{ hours(g.playtime) }} h</td>
-      <td v-if="showHiddenOn" class="num">{{ date(hiddenOn(g)) }}</td>
+      <td v-if="showHiddenOn" class="num">{{ formatDate(hiddenOn(g)) }}</td>
+      <td v-if="showPerfectedOn" class="num">{{ perfectedOn(g) ? formatDateTime(perfectedOn(g)) : '—' }}</td>
     </tr>
     </tbody>
   </table>
