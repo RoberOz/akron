@@ -7,28 +7,40 @@ Free, open-source desktop achievement tracker for Steam (Windows & Linux).
 
 Uses only the official Steam Web API with your own key. Results are cached for one day.
 
-## Setup
+## Install
+
+Download the latest version from [Releases](https://github.com/RoberOz/akron/releases/latest).
+
+**Linux** (x86_64, any recent distribution): download `Akron-<version>-x86_64.AppImage` and open it. Nothing else
+to install. If it doesn't open, allow it to run first: right-click → *Properties* → *Allow executing file as
+program*, or `chmod +x Akron-*.AppImage`.
+
+**Windows**: coming soon.
+
+## First start
 
 1. Get a free API key: <https://steamcommunity.com/dev/apikey>
 2. Make your Steam profile and **Game details** public.
-3. Install [Go](https://go.dev/dl/) 1.25+, [Node.js](https://nodejs.org/) 20.19+ and the Wails CLI:
+3. Open Akron and enter your API key and profile link. The key is stored only on your computer
+   (encrypted on Windows, owner-only file on Linux).
+
+## Build from source
+
+1. Install [Go](https://go.dev/dl/) 1.25+, [Node.js](https://nodejs.org/) 20.19+ and the Wails CLI:
    ```bash
-   go install github.com/wailsapp/wails/v2/cmd/wails@latest
+   go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
    ```
    Linux (Debian/Ubuntu) also needs:
    ```bash
-   sudo apt install build-essential libgtk-3-dev libwebkit2gtk-4.0-dev
+   sudo apt install build-essential libgtk-3-dev libwebkit2gtk-4.1-dev
    ```
-
-## Run
-
-```bash
-wails dev      # development
-wails build    # build to build/bin/
-```
-
-On first start the app asks for your API key and profile link. The key is stored locally
-(encrypted on Windows, owner-only file on Linux).
+2. Run:
+   ```bash
+   wails dev -tags webkit2_41     # development
+   wails build -tags webkit2_41   # build to build/bin/
+   scripts/build-appimage.sh      # Linux AppImage to build/bin/ (Debian/Ubuntu)
+   ```
+   On Windows, or on older Linux releases that only have `libwebkit2gtk-4.0-dev`, leave out `-tags webkit2_41`.
 
 ## Limitations
 
@@ -38,6 +50,14 @@ On first start the app asks for your API key and profile link. The key is stored
 ## License
 
 [MIT](LICENSE)
+
+The Linux AppImage also contains third-party libraries from Ubuntu (GTK, WebKitGTK, GLib and others, mostly
+LGPL) under their own licenses, and Akron itself includes Go and npm packages (Wails, Vue and others, MIT/BSD).
+Their license texts and source links are inside the AppImage, in `usr/share/doc/`
+(`akron/THIRD_PARTY_NOTICES.txt` lists them); run `./Akron-*.AppImage --appimage-extract` to see them.
+WebKitGTK is modified only in its built-in paths, so it finds its helper processes inside the AppImage
+([scripts/build-appimage.sh](scripts/build-appimage.sh)). The Nunito font is under the
+[SIL Open Font License](frontend/src/assets/fonts/OFL.txt).
 
 This project is not affiliated with, endorsed by, or sponsored by Valve Corporation or Steam. Steam and the
 Steam logo are trademarks of Valve Corporation.

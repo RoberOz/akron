@@ -1,0 +1,40 @@
+# Publishing a release on GitHub builds the Linux AppImage on a supported Ubuntu (so it bundles an up-to-date
+# WebKitGTK) and attaches it to the release with a SHA256SUMS file.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write # only to attach files to the release
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      # Actions are pinned to commits, so a moved tag can't change what runs here
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libgtk-3-dev libwebkit2gtk-4.1-dev libgdk-pixbuf2.0-bin
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.0
+      - name: Build AppImage
+        run: scripts/build-appimage.sh
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }} # passed as data, never pasted into the script
+        run: |
+          cd build/bin
+          sha256sum Akron-*.AppImage > SHA256SUMS
+          gh release upload "$TAG" Akron-*.AppImage SHA256SUMS --repo "$GITHUB_REPOSITORY"
