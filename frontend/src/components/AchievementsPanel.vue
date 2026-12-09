@@ -3,7 +3,7 @@ import {onMounted, onUnmounted, reactive} from 'vue'
 import {main} from '../../wailsjs/go/models'
 import {formatNumber} from '../dates'
 
-// hidden is set only where games can be hidden (Almost Perfect); it adds a Hide / Show button
+// hidden is set only where games can be hidden (Almost Perfect, Not Started, Hidden Games); it adds a Hide / Show button
 defineProps<{ game: main.GameStats, hidden?: boolean }>()
 const emit = defineEmits<{ close: [], toggleHidden: [] }>()
 

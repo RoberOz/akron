@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// hiddenGames are the games the user hid from the Almost Perfect list (appid → Unix time hidden).
+// hiddenGames are the games the user hid from the lists (appid → Unix time hidden).
 type hiddenGames map[int]int64
 
 // hiddenPath returns %AppData%\akron\hidden_<steamid>.json on Windows, ~/.config/akron/hidden_<steamid>.json on Linux.

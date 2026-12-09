@@ -67,7 +67,7 @@ const metrics = computed(() => {
       </button>
       <button @click="$emit('open', 'hidden')">
         <strong>Hidden Games</strong>
-        <span class="hint">Games you hid from Almost Perfect</span>
+        <span class="hint">Games you hid from Almost Perfect or Not Started</span>
       </button>
       <button @click="$emit('open', 'unplayed')">
         <strong>Not Started</strong>

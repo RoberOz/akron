@@ -27,8 +27,7 @@ type GameStats struct {
 	// PerfectedAt is when the game became 100% (the last unlock in the counted sets, Unix seconds);
 	// 0 unless the game is 100% now
 	PerfectedAt int64 `json:"perfectedAt,omitempty"`
-	// Locked lists the achievements still missing in the counted sets; empty for 100% games
-	// and for games with nothing unlocked yet.
+	// Locked lists the achievements still missing in the counted sets; empty for 100% games.
 	Locked []LockedAchievement `json:"locked,omitempty"`
 }
 
@@ -211,15 +210,9 @@ func scanGame(key, steamID string, g ownedGame, schemas *schemaCache) (GameStats
 	if err != nil {
 		return stats, err
 	}
-	stats.Total = len(achievements)
-	for _, a := range achievements {
-		stats.Unlocked += a.Achieved
-	}
-	if stats.Unlocked == 0 {
-		// Nothing unlocked means no set can be complete, so the set requests are skipped
+	if len(achievements) == 0 {
 		return stats, nil
 	}
-	stats.Unlocked, stats.Total = 0, 0
 
 	hash, userSets, progress, err := getUserSets(key, steamID, g.AppID)
 	if err != nil {
@@ -285,8 +278,7 @@ func scanGame(key, steamID string, g ownedGame, schemas *schemaCache) (GameStats
 }
 
 // scanLibrary fetches progress for every owned game that has achievements, scanWorkers games at a time.
-// Requests: 1 + K (K = games with achievements) + 1 per game with something unlocked
-// + 1 per game whose set schema isn't cached yet. Games Steam keeps private are left out and only counted.
+// Requests: 1 + 2K (K = games with achievements) + 1 per game whose set schema isn't cached yet. Games Steam keeps private are left out and only counted.
 func scanLibrary(key, steamID string, progress func(done, total int)) (stats []GameStats, privateGames int, err error) {
 	owned, err := getOwnedGames(key, steamID)
 	if err != nil {
