@@ -38,13 +38,13 @@ onMounted(refresh)
 </script>
 
 <template>
-  <UpdateBanner/>
   <p v-if="error" class="error">Could not read config: {{ error }}</p>
   <template v-else-if="status">
     <ApiKeySetup v-if="!status.hasApiKey" @saved="refresh"/>
     <ProfileSetup v-else-if="!status.hasProfile" @saved="refresh"/>
     <template v-else>
       <AppHeader :profile="profile" :hide-info="hideInfo" @home="page = 'home'" @settings="page = 'settings'"/>
+      <UpdateBanner/>
       <Home v-if="page === 'home'" @open="page = $event"/>
       <Settings v-else-if="page === 'settings'" v-model:hide-info="hideInfo" :profile="profile"
                 @changed="profile = $event" @back="page = 'home'"/>

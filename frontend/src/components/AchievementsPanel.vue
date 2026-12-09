@@ -76,6 +76,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 <style scoped>
 .backdrop {
   position: fixed;
+  z-index: 2;
   inset: 0;
   display: flex;
   align-items: center;
