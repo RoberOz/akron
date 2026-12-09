@@ -2,8 +2,20 @@
 
 Free, open-source desktop achievement tracker for Steam (Windows & Linux).
 
-- **Perfect Games** – games with every owned achievement set completed (like Steam's "Completed" tab).
+![Akron home page](docs/home.png)
+
+- **Home** – perfect games, achievements unlocked, average completion and games not started at a glance.
+- **Perfect Games** – games with every owned achievement set completed (like Steam's "Completed" tab), with the
+  date each became 100%. Games that lose their 100% because new achievements or sets were added stay in the list
+  as red rows, so you notice them.
 - **Almost Perfect** – unfinished games above a threshold (default 80%).
+- **Not Started** – games you have never played.
+- **Hidden Games** – games you hid from Almost Perfect or Not Started, with the date you hid them.
+- Click a game to see the achievements you're still missing, with progress bars (e.g. 4 / 10) where Steam tracks
+  them. Hidden achievements stay blank, like on Steam, until you click them.
+- Only achievement sets you own count, so achievements from DLC you don't have don't hold a game back.
+- Search and sortable columns on every list.
+- **Settings** – time zone, date, time and number formats, and *Hide my info* to mask your profile on screen.
 
 Uses only the official Steam Web API with your own key. Results are cached for one day.
 
