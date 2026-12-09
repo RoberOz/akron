@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {onMounted, onUnmounted, reactive} from 'vue'
 import {main} from '../../wailsjs/go/models'
+import {formatNumber} from '../dates'
 
 // hidden is set only where games can be hidden (Almost Perfect); it adds a Hide / Show button
 defineProps<{ game: main.GameStats, hidden?: boolean }>()
@@ -15,8 +16,6 @@ const broken = reactive(new Set<string>())
 const revealed = reactive(new Set<string>())
 const isConcealed = (a: main.LockedAchievement) => a.hidden && !revealed.has(a.name)
 
-// Dots as thousands separators, e.g. 159.547 / 1.000.000
-const grouped = (n: number) => n.toLocaleString('tr-TR')
 onMounted(() => window.addEventListener('keydown', onKey))
 onUnmounted(() => window.removeEventListener('keydown', onKey))
 </script>
@@ -64,7 +63,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             <p class="hint">{{ a.description }}</p>
             <div v-if="a.maxProgress" class="progress">
               <div class="bar"><span :style="{width: Math.min(100, (a.progress ?? 0) / a.maxProgress * 100) + '%'}"></span></div>
-              <span class="hint">{{ grouped(a.progress ?? 0) }} / {{ grouped(a.maxProgress) }}</span>
+              <span class="hint">{{ formatNumber(a.progress ?? 0) }} / {{ formatNumber(a.maxProgress) }}</span>
             </div>
           </div>
         </li>

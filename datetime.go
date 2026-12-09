@@ -6,13 +6,14 @@ import (
 	"slices"
 )
 
-// DateSettings is how dates are shown. Empty fields mean "detected from the system";
+// DateSettings is how dates and numbers are shown. Empty fields mean "detected from the system";
 // Locale is the system's date/time locale, used for those defaults.
 type DateSettings struct {
-	TimeZone   string `json:"timeZone"`
-	DateFormat string `json:"dateFormat"`
-	TimeFormat string `json:"timeFormat"`
-	Locale     string `json:"locale"`
+	TimeZone     string `json:"timeZone"`
+	DateFormat   string `json:"dateFormat"`
+	TimeFormat   string `json:"timeFormat"`
+	NumberFormat string `json:"numberFormat"`
+	Locale       string `json:"locale"`
 }
 
 var (
@@ -25,7 +26,7 @@ func (a *App) GetDateSettings() (DateSettings, error) {
 	if err != nil {
 		return DateSettings{}, err
 	}
-	s := DateSettings{TimeZone: cfg.TimeZone, DateFormat: cfg.DateFormat, TimeFormat: cfg.TimeFormat}
+	s := DateSettings{TimeZone: cfg.TimeZone, DateFormat: cfg.DateFormat, TimeFormat: cfg.TimeFormat, NumberFormat: cfg.NumberFormat}
 	// The frontend passes it to Intl, which rejects malformed tags
 	if l := systemTimeLocale(); localePattern.MatchString(l) {
 		s.Locale = l
@@ -43,10 +44,13 @@ func (a *App) SaveDateSettings(s DateSettings) error {
 	if !slices.Contains([]string{"", "24", "12"}, s.TimeFormat) {
 		return errors.New("Invalid time format.")
 	}
+	if !slices.Contains([]string{"", "comma", "dot", "space"}, s.NumberFormat) {
+		return errors.New("Invalid number format.")
+	}
 	cfg, err := loadConfig()
 	if err != nil {
 		return err
 	}
-	cfg.TimeZone, cfg.DateFormat, cfg.TimeFormat = s.TimeZone, s.DateFormat, s.TimeFormat
+	cfg.TimeZone, cfg.DateFormat, cfg.TimeFormat, cfg.NumberFormat = s.TimeZone, s.DateFormat, s.TimeFormat, s.NumberFormat
 	return saveConfig(cfg)
 }

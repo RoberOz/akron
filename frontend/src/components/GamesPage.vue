@@ -8,7 +8,7 @@ import GamesTable from './GamesTable.vue'
 import AchievementsPanel from './AchievementsPanel.vue'
 
 // All pages read the same cached library and only differ in which games they show
-const props = defineProps<{ mode: 'perfect' | 'almost' | 'hidden' }>()
+const props = defineProps<{ mode: 'perfect' | 'almost' | 'hidden' | 'unplayed' }>()
 const emit = defineEmits<{ back: [] }>()
 
 const library = ref<main.Library | null>(null)
@@ -70,7 +70,9 @@ onMounted(() => {
 })
 onUnmounted(() => stopListening())
 
-const title = {perfect: 'Perfect Games', almost: 'Almost Perfect', hidden: 'Hidden Games'}[props.mode]
+const title = {perfect: 'Perfect Games', almost: 'Almost Perfect', hidden: 'Hidden Games', unplayed: 'Not Started'}[props.mode]
+// Progress columns and hiding only apply to the Almost Perfect and Hidden Games pages
+const almostOrHidden = props.mode === 'almost' || props.mode === 'hidden'
 
 // The input keeps only digits and caps the value at 100; an empty input counts as 0
 function setMinPercent(e: Event) {
@@ -102,6 +104,9 @@ const games = computed(() => {
   if (props.mode === 'hidden') {
     // Every hidden game, whatever the Almost Perfect threshold is
     return (library.value?.games ?? []).filter(g => hidden.value.has(g.appId))
+  }
+  if (props.mode === 'unplayed') {
+    return (library.value?.games ?? []).filter(g => g.playtime === 0)
   }
   return showHidden.value ? almost.value : almost.value.filter(g => !hidden.value.has(g.appId))
 })
@@ -155,15 +160,15 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
       Red rows were 100% before, but new achievements or sets have been added since.
     </p>
 
-    <GamesTable v-if="games.length" :games="games" :show-progress="mode !== 'perfect'"
-                :hidden="mode !== 'perfect' ? hidden : undefined" :show-hidden-on="mode === 'hidden'"
-                :show-perfected-on="mode === 'perfect'"
+    <GamesTable v-if="games.length" :games="games" :show-progress="almostOrHidden"
+                :hidden="almostOrHidden ? hidden : undefined" :show-hidden-on="mode === 'hidden'"
+                :show-perfected-on="mode === 'perfect'" :hide-playtime="mode === 'unplayed'"
                 @select="selected = $event"/>
     <p v-else-if="library && !loading" class="hint">
-      {{ {perfect: 'No perfect games yet.', almost: `No unfinished games at ${minPercent}% or more.`, hidden: 'No hidden games.'}[mode] }}
+      {{ {perfect: 'No perfect games yet.', almost: `No unfinished games at ${minPercent}% or more.`, hidden: 'No hidden games.', unplayed: 'No unplayed games.'}[mode] }}
     </p>
     <AchievementsPanel v-if="selected" :game="selected"
-                       :hidden="mode !== 'perfect' ? hidden.has(selected.appId) : undefined"
+                       :hidden="almostOrHidden ? hidden.has(selected.appId) : undefined"
                        @close="selected = null" @toggle-hidden="toggleHidden(selected)"/>
   </main>
 </template>

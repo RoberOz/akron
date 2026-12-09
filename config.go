@@ -11,10 +11,11 @@ type Config struct {
 	SteamAPIKey string `json:"steam_api_key"`
 	SteamID     string `json:"steam_id"`
 	HideInfo    bool   `json:"hide_info,omitempty"` // mask the profile name, avatar and IDs on screen
-	// How dates are shown; empty means detected from the system
-	TimeZone   string `json:"time_zone,omitempty"`   // IANA name, e.g. "America/New_York"
-	DateFormat string `json:"date_format,omitempty"` // "dmy", "mdy" or "ymd"
-	TimeFormat string `json:"time_format,omitempty"` // "24" or "12"
+	// How dates and numbers are shown; empty means detected from the system
+	TimeZone     string `json:"time_zone,omitempty"`     // IANA name, e.g. "America/New_York"
+	DateFormat   string `json:"date_format,omitempty"`   // "dmy", "mdy" or "ymd"
+	TimeFormat   string `json:"time_format,omitempty"`   // "24" or "12"
+	NumberFormat string `json:"number_format,omitempty"` // "comma" (1,234.5), "dot" (1.234,5) or "space" (1 234,5)
 }
 
 // configPath returns %AppData%\akron\config.json on Windows, ~/.config/akron/config.json on Linux.

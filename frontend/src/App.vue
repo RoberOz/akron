@@ -13,7 +13,7 @@ import UpdateBanner from './components/UpdateBanner.vue'
 
 const status = ref<main.SetupStatus | null>(null)
 const error = ref('')
-const page = ref<'home' | 'perfect' | 'almost' | 'hidden' | 'settings'>('home')
+const page = ref<'home' | 'perfect' | 'almost' | 'hidden' | 'unplayed' | 'settings'>('home')
 // The saved profile, loaded once for the header and settings; stays null if Steam can't be reached
 const profile = ref<main.Profile | null>(null)
 // "Hide my info": masks the profile name, avatar and IDs on screen

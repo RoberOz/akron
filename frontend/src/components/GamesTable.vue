@@ -6,21 +6,24 @@ import {formatDate, formatDateTime} from '../dates'
 // showProgress adds the completion % and achievements-left columns and sorts by % by default.
 // Games in hidden (appid → Unix time hidden) get grey rows; showHiddenOn adds the date they were hidden.
 // showPerfectedOn adds the date each game became 100% ("—" for games that aren't anymore).
+// hidePlaytime drops the Playtime column and sorts by name by default.
 const props = defineProps<{
   games: main.GameStats[], showProgress?: boolean, hidden?: Map<number, number>, showHiddenOn?: boolean,
-  showPerfectedOn?: boolean
+  showPerfectedOn?: boolean, hidePlaytime?: boolean
 }>()
 // Rows of games with locked achievements can be clicked to see what's missing
 const emit = defineEmits<{ select: [game: main.GameStats] }>()
 
 type SortKey = 'name' | 'total' | 'percent' | 'playtime' | 'hiddenOn' | 'perfectedOn'
-const defaultKey: SortKey = props.showProgress ? 'percent' : 'playtime'
+const defaultKey: SortKey = props.showProgress ? 'percent' : props.hidePlaytime ? 'name' : 'playtime'
+// Names start A→Z, numbers highest first
+const startsDescending = (key: SortKey) => key !== 'name'
 const sortKey = ref<SortKey>(defaultKey)
-const descending = ref(true)
+const descending = ref(startsDescending(defaultKey))
 
-// A new column starts A→Z for names, highest first for numbers; a second click flips the order, a third resets to the default sort
+// A new column starts in its first order; a second click flips the order, a third resets to the default sort
 function sortBy(key: SortKey) {
-  const firstDescending = key !== 'name'
+  const firstDescending = startsDescending(key)
   if (sortKey.value !== key) {
     sortKey.value = key
     descending.value = firstDescending
@@ -28,7 +31,7 @@ function sortBy(key: SortKey) {
     descending.value = !firstDescending
   } else {
     sortKey.value = defaultKey
-    descending.value = true
+    descending.value = startsDescending(defaultKey)
   }
 }
 
@@ -73,7 +76,7 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
         <th class="num">Left</th>
       </template>
       <th class="num">Sets</th>
-      <th class="sortable num" @click="sortBy('playtime')">Playtime<SortIcon v-if="sortKey === 'playtime'"/></th>
+      <th v-if="!hidePlaytime" class="sortable num" @click="sortBy('playtime')">Playtime<SortIcon v-if="sortKey === 'playtime'"/></th>
       <th v-if="showHiddenOn" class="sortable num" @click="sortBy('hiddenOn')">
         Hidden on<SortIcon v-if="sortKey === 'hiddenOn'"/>
       </th>
@@ -96,7 +99,7 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
         <td class="num">{{ g.total - g.unlocked }}</td>
       </template>
       <td class="num">{{ g.setsCompleted }}/{{ g.sets }}</td>
-      <td class="num">{{ hours(g.playtime) }} h</td>
+      <td v-if="!hidePlaytime" class="num">{{ hours(g.playtime) }} h</td>
       <td v-if="showHiddenOn" class="num">{{ formatDate(hiddenOn(g)) }}</td>
       <td v-if="showPerfectedOn" class="num">{{ perfectedOn(g) ? formatDateTime(perfectedOn(g)) : '—' }}</td>
     </tr>

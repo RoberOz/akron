@@ -1,11 +1,61 @@
 <script lang="ts" setup>
-defineEmits<{ open: ['perfect' | 'almost' | 'hidden'] }>()
+import {computed, onMounted, onUnmounted, ref} from 'vue'
+import {GetLibrary} from '../../wailsjs/go/main/App'
+import {main} from '../../wailsjs/go/models'
+import {EventsOn} from '../../wailsjs/runtime/runtime'
+import {formatNumber} from '../dates'
+
+defineEmits<{ open: ['perfect' | 'almost' | 'hidden' | 'unplayed'] }>()
+
+const library = ref<main.Library | null>(null)
+const progress = ref('')
+const error = ref('')
+const loading = ref(true)
+
+let stopListening: () => void
+onMounted(async () => {
+  stopListening = EventsOn('scan:progress', (done: number, total: number) => {
+    progress.value = `Scanning ${done} / ${total} games…`
+  })
+  try {
+    library.value = await GetLibrary()
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : String(e)
+  } finally {
+    loading.value = false
+  }
+})
+onUnmounted(() => stopListening())
+
+const metrics = computed(() => {
+  const all = library.value?.games ?? []
+  const games = all.filter(g => g.total > 0)
+  const started = games.filter(g => g.unlocked > 0)
+  const sum = (key: 'unlocked' | 'total') => formatNumber(games.reduce((n, g) => n + g[key], 0))
+  // Average game completion rate: mean % over the games with at least one achievement unlocked
+  const agcr = started.length ? started.reduce((n, g) => n + g.unlocked / g.total, 0) * 100 / started.length : 0
+  return [
+    // Same rule as isPerfect in GamesPage
+    {label: 'Perfect games', value: formatNumber(all.filter(g => g.completed && g.unlocked === g.total).length)},
+    {label: 'Achievements unlocked', value: `${sum('unlocked')} / ${sum('total')}`},
+    {label: 'Average completion', value: `${Math.floor(agcr)}%`},
+    {label: 'Not started', value: formatNumber(all.filter(g => g.playtime === 0).length)},
+  ]
+})
 </script>
 
 <template>
   <main class="home">
     <h1>Akron</h1>
     <p class="hint">Achievement tracker for Steam</p>
+    <p v-if="loading" class="hint">{{ progress || 'Loading your library…' }}</p>
+    <p v-if="error" class="error">{{ error }}</p>
+    <section v-if="library" class="metrics">
+      <div v-for="m in metrics" :key="m.label">
+        <strong>{{ m.value }}</strong>
+        <span class="hint">{{ m.label }}</span>
+      </div>
+    </section>
     <nav>
       <button @click="$emit('open', 'perfect')">
         <strong>Perfect Games</strong>
@@ -18,6 +68,10 @@ defineEmits<{ open: ['perfect' | 'almost' | 'hidden'] }>()
       <button @click="$emit('open', 'hidden')">
         <strong>Hidden Games</strong>
         <span class="hint">Games you hid from Almost Perfect</span>
+      </button>
+      <button @click="$emit('open', 'unplayed')">
+        <strong>Not Started</strong>
+        <span class="hint">Games you have never played</span>
       </button>
     </nav>
   </main>
@@ -32,6 +86,27 @@ defineEmits<{ open: ['perfect' | 'almost' | 'hidden'] }>()
 
 h1 {
   margin-bottom: 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: 24px;
+}
+
+.metrics div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.metrics strong {
+  font-size: 20px;
 }
 
 nav {

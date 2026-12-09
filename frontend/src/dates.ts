@@ -1,9 +1,11 @@
 import {reactive} from 'vue'
 import {main} from '../wailsjs/go/models'
 
-// How dates are shown, loaded once by App and changed in Settings. Empty fields follow the system:
-// its time zone, and the date/time style of its locale (which Go reads, since the webview only knows the UI language).
-export const dateSettings = reactive<main.DateSettings>({timeZone: '', dateFormat: '', timeFormat: '', locale: ''})
+// How dates and numbers are shown, loaded once by App and changed in Settings. Empty fields follow the system:
+// its time zone, and the date/time/number style of its locale (which Go reads, since the webview only knows the UI language).
+export const dateSettings = reactive<main.DateSettings>({
+  timeZone: '', dateFormat: '', timeFormat: '', numberFormat: '', locale: ''
+})
 
 // A time zone or locale Intl doesn't know falls back to the system's
 function valid(options: Intl.DateTimeFormatOptions, locale?: string) {
@@ -43,3 +45,7 @@ function formatTime(unix: number) {
 }
 
 export const formatDateTime = (unix: number) => `${formatDate(unix)} ${formatTime(unix)}`
+
+// en-US / de-DE / fr-FR give 1,234.5 / 1.234,5 / 1 234,5; the system locale decides when the format isn't set
+export const formatNumber = (n: number) =>
+    n.toLocaleString({comma: 'en-US', dot: 'de-DE', space: 'fr-FR'}[dateSettings.numberFormat] ?? locale())

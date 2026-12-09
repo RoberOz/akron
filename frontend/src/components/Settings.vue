@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue'
 import {FindProfile, GetVersion, SaveAPIKey, SaveDateSettings, SaveProfile, SetHideInfo} from '../../wailsjs/go/main/App'
-import {dateSettings, formatDateTime, timeZones} from '../dates'
+import {dateSettings, formatDateTime, formatNumber, timeZones} from '../dates'
 import {main} from '../../wailsjs/go/models'
 import {BrowserOpenURL} from '../../wailsjs/runtime/runtime'
 import ApiKeyForm from './ApiKeyForm.vue'
@@ -33,12 +33,12 @@ async function toggleHideInfo(e: Event) {
   }
 }
 
-// Date & time: "" (Auto) follows the system; a change is saved right away
+// Date, time & numbers: "" (Auto) follows the system; a change is saved right away
 const systemTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 const now = Math.floor(Date.now() / 1000)
 const dateError = ref('')
 
-async function setDate(field: 'timeZone' | 'dateFormat' | 'timeFormat', e: Event) {
+async function setDate(field: 'timeZone' | 'dateFormat' | 'timeFormat' | 'numberFormat', e: Event) {
   const select = e.target as HTMLSelectElement
   dateError.value = ''
   try {
@@ -152,7 +152,7 @@ const confirm = () => run(async () => {
     </template>
     <p v-if="profileError" class="error">{{ profileError }}</p>
 
-    <h2>Date &amp; Time</h2>
+    <h2>Date, Time &amp; Numbers</h2>
     <div class="card">
       <label class="row">
         <span>Time zone</span>
@@ -178,7 +178,16 @@ const confirm = () => run(async () => {
           <option value="12">12-hour (11:04 PM)</option>
         </select>
       </label>
-      <p class="hint preview">Now: {{ formatDateTime(now) }}</p>
+      <label class="row">
+        <span>Number format</span>
+        <select :value="dateSettings.numberFormat" @change="setDate('numberFormat', $event)">
+          <option value="">Auto (system)</option>
+          <option value="comma">1,234.5</option>
+          <option value="dot">1.234,5</option>
+          <option value="space">1 234,5</option>
+        </select>
+      </label>
+      <p class="hint preview">Now: {{ formatDateTime(now) }} · {{ formatNumber(1234.5) }}</p>
     </div>
     <p v-if="dateError" class="error">{{ dateError }}</p>
 
