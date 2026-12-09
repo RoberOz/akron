@@ -14,16 +14,21 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [game: main.GameStats] }>()
 
 type SortKey = 'name' | 'total' | 'percent' | 'playtime' | 'hiddenOn' | 'perfectedOn'
-const sortKey = ref<SortKey>(props.showProgress ? 'percent' : 'playtime')
+const defaultKey: SortKey = props.showProgress ? 'percent' : 'playtime'
+const sortKey = ref<SortKey>(defaultKey)
 const descending = ref(true)
 
-// Clicking the active column flips the order; a new column starts A→Z for names, highest first for numbers
+// A new column starts A→Z for names, highest first for numbers; a second click flips the order, a third resets to the default sort
 function sortBy(key: SortKey) {
-  if (sortKey.value === key) {
-    descending.value = !descending.value
-  } else {
+  const firstDescending = key !== 'name'
+  if (sortKey.value !== key) {
     sortKey.value = key
-    descending.value = key !== 'name'
+    descending.value = firstDescending
+  } else if (descending.value === firstDescending) {
+    descending.value = !firstDescending
+  } else {
+    sortKey.value = defaultKey
+    descending.value = true
   }
 }
 
