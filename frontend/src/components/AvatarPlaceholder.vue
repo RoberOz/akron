@@ -18,8 +18,8 @@ defineProps<{ size: number }>()
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 4px;
-  background: linear-gradient(160deg, #3a5068, #24364a);
-  color: rgba(255, 255, 255, .55);
+  border-radius: var(--radius);
+  background: var(--surface-hover);
+  color: var(--muted);
 }
 </style>

@@ -6,13 +6,46 @@
     url("assets/fonts/nunito-v16-latin-regular.woff2") format("woff2");
 }
 
+/* Theme tokens: every screen takes its colors, radius, spacing and shadow from here */
+:root {
+    color-scheme: dark;
+    accent-color: var(--accent);
+
+    --bg: #171a21;
+    --bg-raised: #1b2838;
+    --surface: rgba(42, 71, 94, .5);
+    --surface-hover: rgba(42, 71, 94, .9);
+    --border: rgba(199, 213, 224, .12);
+    --overlay: rgba(0, 0, 0, .65);
+
+    --accent: #66c0f4;
+    --accent-bg: rgba(102, 192, 244, .15);
+    --text: #c7d5e0;
+    --muted: #8f98a0;
+
+    --green: #70ad47;
+    --green-bg: rgba(112, 173, 71, .12);
+    --grey-bg: rgba(143, 152, 160, .15);
+    --red: #c94a4a;
+    --red-text: #ff8a8a;
+    --red-bg: rgba(201, 74, 74, .12);
+
+    --radius: 4px;
+    --radius-lg: 8px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --shadow: 0 8px 24px rgba(0, 0, 0, .5);
+}
+
 html {
-    background-color: rgba(27, 38, 54, 1);
+    background-color: var(--bg-raised);
 }
 
 body {
     margin: 0;
-    color: white;
+    color: var(--text);
     font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
     "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
     sans-serif;
@@ -22,8 +55,80 @@ body {
     height: 100vh;
 }
 
+a {
+    color: var(--accent);
+}
+
 .error {
-    color: #ff8a8a;
+    color: var(--red-text);
+}
+
+/* Form controls: zero specificity, so a component can restyle any of them (e.g. a ghost button) with one rule.
+   Default button = primary: a quiet accent tint, not a solid fill */
+:where(button) {
+    padding: var(--space-2) var(--space-4);
+    border: none;
+    border-radius: var(--radius);
+    background: var(--accent-bg);
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+    transition: filter .15s;
+}
+
+:where(button:hover:not(:disabled)) {
+    filter: brightness(1.3);
+}
+
+:where(button:active:not(:disabled)) {
+    filter: brightness(.9);
+}
+
+/* Secondary button: neutral surface with normal text */
+.secondary {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+/* WebKitGTK (Linux) draws inputs and selects with the GTK theme unless appearance is reset */
+:where(input:not([type="checkbox"]), select) {
+    padding: var(--space-2) 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: var(--surface);
+    color: inherit;
+    font: inherit;
+}
+
+:where(input:not([type="checkbox"]), select):hover {
+    border-color: var(--muted);
+}
+
+:where(button, input, select):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+:where(button, input, select):disabled {
+    cursor: default;
+    opacity: .5;
+}
+
+::placeholder {
+    color: var(--muted);
+}
+
+/* A text-only "← Back" button */
+.back {
+    padding: var(--space-1) 0;
+    background: none;
+    color: var(--muted);
+}
+
+.back:hover {
+    color: var(--accent);
 }
 
 /* Setup steps */
@@ -34,54 +139,35 @@ body {
 }
 
 .setup .step {
-    opacity: .6;
+    color: var(--muted);
     font-size: 13px;
     margin: 0;
 }
 
 .setup h1 {
-    margin: 4px 0 8px;
+    margin: var(--space-1) 0 var(--space-2);
 }
 
 .setup form {
     display: flex;
-    gap: 8px;
-    margin: 16px 0 8px;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 var(--space-2);
 }
 
 .setup input {
     flex: 1;
-    padding: 8px 10px;
-    border: none;
-    border-radius: 4px;
-}
-
-.setup button {
-    padding: 8px 16px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.setup button:disabled {
-    cursor: default;
-    opacity: .6;
 }
 
 .hint {
+    color: var(--muted);
     font-size: 13px;
-    opacity: .7;
-}
-
-.hint a {
-    color: inherit;
 }
 
 /* Stands in for text hidden by "Hide my info"; set the width where it's used */
 .redacted {
     display: inline-block;
     height: .75em;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, .18);
+    border-radius: var(--radius);
+    background: var(--surface-hover);
     vertical-align: middle;
 }

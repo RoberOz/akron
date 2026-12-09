@@ -25,7 +25,7 @@ async function update() {
 <template>
   <div v-if="version" class="update">
     <span :class="{error}">{{ error || `Akron ${version} is available.` }}</span>
-    <button class="install" :disabled="updating" @click="update">{{ updating ? 'Updating…' : 'Update' }}</button>
+    <button class="install secondary" :disabled="updating" @click="update">{{ updating ? 'Updating…' : 'Update' }}</button>
     <button class="close" title="Close" @click="version = ''">✕</button>
   </div>
 </template>
@@ -34,42 +34,28 @@ async function update() {
 .update {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
   font-size: 14px;
-  background: rgba(112, 173, 71, .2);
+  background: var(--accent-bg);
 }
 
 span {
   flex: 1;
 }
 
-button {
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font: inherit;
-}
-
 .install {
-  padding: 4px 12px;
-  background: #70AD47;
-  color: white;
-}
-
-.install:disabled {
-  cursor: default;
-  opacity: .6;
+  padding: var(--space-1) var(--space-3);
 }
 
 .close {
-  padding: 4px;
+  padding: var(--space-1);
   background: none;
-  color: inherit;
-  opacity: .7;
+  color: var(--muted);
 }
 
 .close:hover {
-  opacity: 1;
+  color: var(--accent);
 }
 </style>

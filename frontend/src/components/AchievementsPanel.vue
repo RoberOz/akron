@@ -80,7 +80,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, .6);
+  background: var(--overlay);
 }
 
 .panel {
@@ -88,8 +88,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
   flex-direction: column;
   width: min(600px, 90vw);
   max-height: 85vh;
-  border-radius: 8px;
-  background: rgba(27, 38, 54, 1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  box-shadow: var(--shadow);
 }
 
 header {
@@ -106,32 +108,28 @@ h2 {
 .actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-shrink: 0;
 }
 
 header button {
-  border: none;
   background: none;
-  color: inherit;
-  cursor: pointer;
+  color: var(--muted);
+}
+
+header button:hover {
+  color: var(--accent);
 }
 
 .close {
+  padding: var(--space-1) var(--space-2);
   font-size: 18px;
 }
 
 .toggle {
-  padding: 4px 10px;
-  border: 1px solid rgba(255, 255, 255, .2);
-  border-radius: 4px;
-  font: inherit;
+  padding: var(--space-1) 10px;
+  border: 1px solid var(--border);
   font-size: .85em;
-  opacity: .8;
-}
-
-.toggle:hover {
-  opacity: 1;
 }
 
 ul {
@@ -146,11 +144,11 @@ li {
   gap: 12px;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  border-bottom: 1px solid var(--border);
 }
 
 li img {
-  border-radius: 4px;
+  border-radius: var(--radius);
   flex-shrink: 0;
 }
 
@@ -189,9 +187,9 @@ li.revealed .info {
   width: 48px;
   height: 48px;
   flex-shrink: 0;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, .08);
-  color: rgba(255, 255, 255, .45);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
 }
 
 li p {
@@ -213,14 +211,14 @@ li p {
   flex: 1;
   height: 6px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, .12);
+  background: var(--surface-hover);
   overflow: hidden;
 }
 
 .bar span {
   display: block;
   height: 100%;
-  background: #70AD47;
+  background: var(--accent);
 }
 
 .progress .hint {

@@ -67,10 +67,10 @@ const confirm = () => run(async () => {
 .profile {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .profile img {
-  border-radius: 4px;
+  border-radius: var(--radius);
 }
 </style>

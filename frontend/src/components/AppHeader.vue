@@ -34,44 +34,41 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
 }
 
 .right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .profile {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-size: 14px;
 }
 
 .profile img {
-  border-radius: 4px;
+  border-radius: var(--radius);
 }
 
 button {
   display: flex;
-  padding: 4px;
-  border: none;
+  padding: var(--space-1);
   background: none;
-  color: inherit;
-  opacity: .7;
-  cursor: pointer;
+  color: var(--muted);
 }
 
 button:hover {
-  opacity: 1;
+  color: var(--accent);
 }
 
 .home {
-  font: inherit;
+  color: var(--text);
   font-weight: bold;
-  opacity: 1;
 }
 </style>

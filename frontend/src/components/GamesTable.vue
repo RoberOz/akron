@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {computed, ref} from 'vue'
+import {computed, h, ref} from 'vue'
 import {main} from '../../wailsjs/go/models'
 import {formatDate, formatDateTime} from '../dates'
 
@@ -47,7 +47,12 @@ const sorted = computed(() => {
   })
 })
 
-const arrow = (key: SortKey) => sortKey.value === key ? (descending.value ? ' ▼' : ' ▲') : ''
+// Chevron next to the sorted column's label: down = descending, up = ascending
+const SortIcon = () => h('svg', {
+  class: ['sort-icon', {asc: !descending.value}], viewBox: '0 0 24 24', width: 14, height: 14, fill: 'none',
+  stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+  'aria-hidden': 'true'
+}, [h('path', {d: 'M6 9l6 6 6-6'})])
 const hours = (minutes: number) => (minutes / 60).toFixed(1)
 </script>
 
@@ -56,17 +61,19 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
   <table>
     <thead>
     <tr>
-      <th class="sortable" @click="sortBy('name')">Name{{ arrow('name') }}</th>
-      <th class="sortable" @click="sortBy('total')">Achievements{{ arrow('total') }}</th>
+      <th class="sortable" @click="sortBy('name')">Name<SortIcon v-if="sortKey === 'name'"/></th>
+      <th class="sortable num" @click="sortBy('total')">Achievements<SortIcon v-if="sortKey === 'total'"/></th>
       <template v-if="showProgress">
-        <th class="sortable" @click="sortBy('percent')">%{{ arrow('percent') }}</th>
-        <th>Left</th>
+        <th class="sortable num" @click="sortBy('percent')">%<SortIcon v-if="sortKey === 'percent'"/></th>
+        <th class="num">Left</th>
       </template>
-      <th>Sets</th>
-      <th class="sortable" @click="sortBy('playtime')">Playtime{{ arrow('playtime') }}</th>
-      <th v-if="showHiddenOn" class="sortable" @click="sortBy('hiddenOn')">Hidden on{{ arrow('hiddenOn') }}</th>
-      <th v-if="showPerfectedOn" class="sortable" @click="sortBy('perfectedOn')">
-        Perfected on{{ arrow('perfectedOn') }}
+      <th class="num">Sets</th>
+      <th class="sortable num" @click="sortBy('playtime')">Playtime<SortIcon v-if="sortKey === 'playtime'"/></th>
+      <th v-if="showHiddenOn" class="sortable num" @click="sortBy('hiddenOn')">
+        Hidden on<SortIcon v-if="sortKey === 'hiddenOn'"/>
+      </th>
+      <th v-if="showPerfectedOn" class="sortable num" @click="sortBy('perfectedOn')">
+        Perfected on<SortIcon v-if="sortKey === 'perfectedOn'"/>
       </th>
     </tr>
     </thead>
@@ -78,7 +85,9 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
       <td>{{ g.name }}</td>
       <td class="num">{{ g.unlocked }}/{{ g.total }}</td>
       <template v-if="showProgress">
-        <td class="num">{{ Math.floor(percent(g)) }}%</td>
+        <td class="num">
+          <span class="bar" :style="{'--pct': percent(g) + '%'}"></span><span class="pct">{{ Math.floor(percent(g)) }}%</span>
+        </td>
         <td class="num">{{ g.total - g.unlocked }}</td>
       </template>
       <td class="num">{{ g.setsCompleted }}/{{ g.sets }}</td>
@@ -95,32 +104,32 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
 .search {
   width: 100%;
   box-sizing: border-box;
-  margin-top: 16px;
-  padding: 8px 10px;
-  border: 1px solid rgba(255, 255, 255, .15);
-  border-radius: 4px;
-  /* WebKitGTK (Linux) draws inputs with the GTK theme unless appearance is reset */
-  -webkit-appearance: none;
-  appearance: none;
-  background: rgba(255, 255, 255, .06);
-  color: inherit;
-  font: inherit;
-}
-
-.search::placeholder {
-  color: rgba(255, 255, 255, .5);
+  margin-top: var(--space-4);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 16px;
+  margin-top: var(--space-4);
 }
 
 th {
-  background: #1F4E78;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: .85em;
+  font-weight: normal;
   text-align: left;
   white-space: nowrap;
+}
+
+.sort-icon {
+  margin-left: var(--space-1);
+  color: var(--accent);
+  vertical-align: middle;
+}
+
+.sort-icon.asc {
+  transform: rotate(180deg);
 }
 
 th.sortable {
@@ -128,39 +137,97 @@ th.sortable {
   user-select: none;
 }
 
+th.sortable:hover {
+  color: var(--accent);
+}
+
 th, td {
-  padding: 6px 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  font-size: 15px;
+}
+
+/* Status on every page: a mark and stripe, a green tint for completed games and a red tint for unfinished
+   ones (lost their 100% or not yet perfect); hidden rows get a grey tint below */
+tr td:first-child {
+  border-left: 4px solid transparent;
+}
+
+tr td:first-child::before {
+  margin-right: var(--space-2);
 }
 
 tr.completed td {
-  background: rgba(112, 173, 71, .35);
+  background: var(--green-bg);
+}
+
+tr.completed td:first-child {
+  border-left-color: var(--green);
+}
+
+tr.completed td:first-child::before {
+  content: "✓";
+  color: var(--green);
 }
 
 tr.unfinished td {
-  background: rgba(192, 0, 0, .35);
+  background: var(--red-bg);
+}
+
+tr.unfinished td:first-child {
+  border-left-color: var(--red);
+}
+
+tr.unfinished td:first-child::before {
+  content: "✕";
+  color: var(--red-text);
 }
 
 tr.clickable {
   cursor: pointer;
 }
 
-/* Only unfinished games have locked achievements, so clickable rows are always red */
 tr.clickable:hover td {
-  background: rgba(192, 0, 0, .55);
+  background: var(--surface-hover);
+}
+
+.bar {
+  display: inline-block;
+  width: 60px;
+  height: 6px;
+  margin-right: var(--space-2);
+  border-radius: var(--radius);
+  background: linear-gradient(to right, var(--accent) var(--pct), var(--border) 0);
+  vertical-align: middle;
 }
 
 .num {
-  text-align: center;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
   white-space: nowrap;
 }
 
-tr.dimmed td {
-  background: rgba(128, 128, 128, .3);
-  color: rgba(255, 255, 255, .5);
+/* The % is the key number: bigger, in a fixed-width slot so the bars line up */
+.pct {
+  display: inline-block;
+  min-width: 4ch;
+  font-size: 18px;
+  text-align: right;
 }
 
-tr.dimmed.clickable:hover td {
-  background: rgba(128, 128, 128, .45);
+tr.dimmed td {
+  background: var(--grey-bg);
+  color: var(--muted);
+}
+
+tr.dimmed td:first-child {
+  border-left-color: var(--muted);
+}
+
+tr.dimmed td:first-child::before {
+  color: var(--muted);
 }
 </style>

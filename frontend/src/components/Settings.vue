@@ -215,7 +215,15 @@ h2 {
 }
 
 .profile img {
-  border-radius: 4px;
+  border-radius: var(--radius);
+}
+
+.toggle,
+.card {
+  margin-top: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
 
 /* A settings row with a sliding switch; the real checkbox is hidden but still keyboard-focusable */
@@ -223,11 +231,8 @@ h2 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-top: 8px;
-  padding: 14px 16px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, .08);
+  gap: var(--space-4);
+  padding: 14px var(--space-4);
   cursor: pointer;
 }
 
@@ -243,7 +248,7 @@ h2 {
   width: 40px;
   height: 22px;
   border-radius: 11px;
-  background: rgba(255, 255, 255, .2);
+  background: var(--bg);
   transition: background .15s;
 }
 
@@ -255,38 +260,36 @@ h2 {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: white;
-  transition: transform .15s;
+  background: var(--muted);
+  transition: background .15s, transform .15s;
 }
 
 .toggle input:checked + .switch {
-  background: #70AD47;
+  background: var(--accent-bg);
 }
 
 .toggle input:checked + .switch::after {
+  background: var(--accent);
   transform: translateX(18px);
 }
 
 .toggle input:focus-visible + .switch {
-  outline: 2px solid white;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 /* Settings rows in a card, like the Hide my info switch */
 .card {
-  margin-top: 8px;
-  padding: 4px 16px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, .08);
+  padding: var(--space-1) var(--space-4);
 }
 
 .row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
   padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  border-bottom: 1px solid var(--border);
 }
 
 .preview {
@@ -294,32 +297,18 @@ h2 {
   padding: 10px 0;
 }
 
-/* WebKitGTK (Linux) draws selects with the GTK theme unless appearance is reset, like the search box */
 select {
   width: 55%;
-  padding: 7px 32px 7px 10px;
-  border: 1px solid rgba(255, 255, 255, .15);
-  border-radius: 4px;
-  -webkit-appearance: none;
-  appearance: none;
-  background: rgba(255, 255, 255, .06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
-  color: inherit;
-  font: inherit;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238f98a0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
   cursor: pointer;
 }
 
-select:hover {
-  border-color: rgba(255, 255, 255, .3);
-}
-
-select:focus {
-  border-color: #70AD47;
-  outline: none;
-}
-
 select option {
-  background: rgb(27, 38, 54);
-  color: white;
+  background: var(--bg-raised);
+  color: var(--text);
 }
 
 .version {
@@ -331,18 +320,5 @@ select option {
   opacity: 0;
   width: 0;
   height: 0;
-}
-
-.back {
-  padding: 4px 0;
-  border: none;
-  background: none;
-  color: inherit;
-  opacity: .7;
-  cursor: pointer;
-}
-
-.back:hover {
-  opacity: 1;
 }
 </style>

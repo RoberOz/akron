@@ -37,7 +37,7 @@ h1 {
 nav {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   margin-top: 24px;
 }
 
@@ -45,18 +45,16 @@ button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-  padding: 14px 16px;
-  border: none;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, .08);
+  gap: var(--space-1);
+  padding: 14px var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
   color: inherit;
-  font: inherit;
   text-align: left;
-  cursor: pointer;
 }
 
 button:hover {
-  background: rgba(255, 255, 255, .15);
+  border-color: var(--accent);
 }
 </style>

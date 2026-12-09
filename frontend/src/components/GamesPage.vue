@@ -183,17 +183,18 @@ header {
 }
 
 .count {
-  background: #C00000;
-  border-radius: 4px;
-  padding: 0 8px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-radius: var(--radius);
+  padding: 0 var(--space-2);
   font-size: .7em;
   vertical-align: middle;
 }
 
 .broken {
-  border: 1px solid #C00000;
-  border-radius: 4px;
-  padding: 0 8px;
+  border: 1px solid var(--red);
+  border-radius: var(--radius);
+  padding: 0 var(--space-2);
   font-size: .5em;
   vertical-align: middle;
 }
@@ -201,62 +202,33 @@ header {
 .actions {
   display: flex;
   align-items: center;
-  gap: 12px;
-}
-
-button {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: default;
-  opacity: .6;
+  gap: var(--space-3);
 }
 
 .filters {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .threshold input {
   width: 4em;
-  padding: 4px 6px;
-  border: none;
-  border-radius: 4px;
+  padding: var(--space-1) 6px;
 }
 
 .confirm {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: rgba(255, 193, 7, .15);
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: 10px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
 
 .confirm span {
   flex: 1;
-}
-
-.secondary {
-  background: rgba(255, 255, 255, .15);
-  color: inherit;
-}
-
-.back {
-  padding: 4px 0;
-  background: none;
-  color: inherit;
-  opacity: .7;
-}
-
-.back:hover {
-  opacity: 1;
 }
 </style>
