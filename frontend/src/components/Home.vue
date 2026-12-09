@@ -91,30 +91,50 @@ h1 {
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-2);
+  gap: var(--space-3) 0;
   margin-top: 24px;
-}
-
-@media (max-width: 899.98px) {
-  .metrics {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 459.98px) {
-  .metrics {
-    grid-template-columns: 1fr;
-  }
 }
 
 .metrics div {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  padding: 0 var(--space-4);
+  border-left: 1px solid var(--border);
+}
+
+/* No divider before the first item of each row */
+.metrics div:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+@media (max-width: 899.98px) {
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .metrics div:nth-child(odd) {
+    padding-left: 0;
+    border-left: none;
+  }
+}
+
+/* Single column: dividers turn horizontal */
+@media (max-width: 459.98px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .metrics div {
+    padding: 0;
+    border-left: none;
+  }
+
+  .metrics div + div {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
 }
 
 .metrics strong {
@@ -128,17 +148,26 @@ nav {
   margin-top: 24px;
 }
 
+/* Title and hint on the left, decorative chevron on the right */
 button {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-4);
   padding: 14px var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
   color: inherit;
   text-align: left;
+}
+
+button::after {
+  content: '';
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f98a0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 button:hover {
