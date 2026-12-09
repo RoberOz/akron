@@ -79,9 +79,9 @@ const metrics = computed(() => {
 
 <style scoped>
 .home {
-  max-width: 480px;
+  max-width: 900px;
   margin: 0 auto;
-  padding-top: 15vh;
+  padding: 15vh 24px 0;
 }
 
 h1 {
@@ -90,9 +90,21 @@ h1 {
 
 .metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--space-2);
   margin-top: 24px;
+}
+
+@media (max-width: 899.98px) {
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 459.98px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
 }
 
 .metrics div {
@@ -110,8 +122,8 @@ h1 {
 }
 
 nav {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: var(--space-2);
   margin-top: 24px;
 }

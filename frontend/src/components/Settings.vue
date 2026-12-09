@@ -102,118 +102,192 @@ const confirm = () => run(async () => {
 </script>
 
 <template>
-  <main class="setup">
+  <main class="settings">
     <button class="back" @click="$emit('back')">← Back</button>
-    <h1>Settings</h1>
+    <header>
+      <h1>Settings</h1>
+      <span v-if="version" class="hint version">v{{ version }}</span>
+    </header>
 
-    <h2>Steam Web API key</h2>
-    <p class="hint">A key is saved. Enter a new one to replace it.</p>
-    <ApiKeyForm v-model="key" label="Save" :busy="savingKey" placeholder="New API key (32 characters)" masked
-                @submit="saveKey"/>
-    <p v-if="keyError" class="error">{{ keyError }}</p>
-    <p v-else-if="keySaved" class="hint">New key saved.</p>
-    <p class="hint">
-      Get a free key at
-      <a href="#" @click.prevent="BrowserOpenURL('https://steamcommunity.com/dev/apikey')">steamcommunity.com/dev/apikey</a>
-    </p>
-
-    <h2>Steam profile</h2>
-    <div v-if="profile && !found" class="profile">
-      <AvatarPlaceholder v-if="hideInfo" :size="48"/>
-      <img v-else-if="profile.avatarUrl" :src="profile.avatarUrl" alt="" width="48" height="48"/>
+    <section>
       <div>
-        <template v-if="hideInfo">
-          <div><span class="redacted" style="width: 90px"></span></div>
-          <div class="hint"><span class="redacted" style="width: 140px"></span></div>
-        </template>
-        <template v-else>
-          <strong>{{ profile.name }}</strong>
-          <div class="hint">{{ profile.steamId }}</div>
-        </template>
+        <h2>Steam Web API key</h2>
+        <p class="hint">A key is saved. Enter a new one to replace it.</p>
       </div>
-    </div>
+      <div class="controls">
+        <ApiKeyForm v-model="key" label="Save" :busy="savingKey" placeholder="New API key (32 characters)" masked
+                    @submit="saveKey"/>
+        <p v-if="keyError" class="error">{{ keyError }}</p>
+        <p v-else-if="keySaved" class="hint">New key saved.</p>
+        <p class="hint">
+          Get a free key at
+          <a href="#" @click.prevent="BrowserOpenURL('https://steamcommunity.com/dev/apikey')">steamcommunity.com/dev/apikey</a>
+        </p>
+      </div>
+    </section>
 
-    <ProfileForm v-if="!found" v-model="input" :busy="busy" placeholder="New profile link or SteamID64"
-                 :current="profile?.steamId" :masked="hideInfo" @submit="find"/>
-
-    <template v-else>
-      <p>Switch to this profile?</p>
-      <div class="profile">
-        <img v-if="found.avatarUrl" :src="found.avatarUrl" alt="" width="48" height="48"/>
-        <div>
-          <strong>{{ found.name }}</strong>
-          <div class="hint">{{ found.steamId }}</div>
+    <section>
+      <div>
+        <h2>Steam profile</h2>
+      </div>
+      <div class="controls">
+        <div v-if="profile && !found" class="profile">
+          <AvatarPlaceholder v-if="hideInfo" :size="48"/>
+          <img v-else-if="profile.avatarUrl" :src="profile.avatarUrl" alt="" width="48" height="48"/>
+          <div>
+            <template v-if="hideInfo">
+              <div><span class="redacted" style="width: 90px"></span></div>
+              <div class="hint"><span class="redacted" style="width: 140px"></span></div>
+            </template>
+            <template v-else>
+              <strong>{{ profile.name }}</strong>
+              <div class="hint">{{ profile.steamId }}</div>
+            </template>
+          </div>
         </div>
+
+        <ProfileForm v-if="!found" v-model="input" :busy="busy" placeholder="New profile link or SteamID64"
+                     :current="profile?.steamId" :masked="hideInfo" @submit="find"/>
+
+        <template v-else>
+          <p>Switch to this profile?</p>
+          <div class="profile">
+            <img v-if="found.avatarUrl" :src="found.avatarUrl" alt="" width="48" height="48"/>
+            <div>
+              <strong>{{ found.name }}</strong>
+              <div class="hint">{{ found.steamId }}</div>
+            </div>
+          </div>
+          <form @submit.prevent="confirm">
+            <button type="submit" :disabled="busy">{{ busy ? 'Saving…' : 'Yes, switch' }}</button>
+            <button type="button" :disabled="busy" @click="found = null">No</button>
+          </form>
+        </template>
+        <p v-if="profileError" class="error">{{ profileError }}</p>
       </div>
-      <form @submit.prevent="confirm">
-        <button type="submit" :disabled="busy">{{ busy ? 'Saving…' : 'Yes, switch' }}</button>
-        <button type="button" :disabled="busy" @click="found = null">No</button>
-      </form>
-    </template>
-    <p v-if="profileError" class="error">{{ profileError }}</p>
+    </section>
 
-    <h2>Date, Time &amp; Numbers</h2>
-    <div class="card">
-      <label class="row">
-        <span>Time zone</span>
-        <select :value="dateSettings.timeZone" @change="setDate('timeZone', $event)">
-          <option value="">Auto ({{ systemTimeZone }})</option>
-          <option v-for="z in timeZones" :key="z" :value="z">{{ z }}</option>
-        </select>
-      </label>
-      <label class="row">
-        <span>Date format</span>
-        <select :value="dateSettings.dateFormat" @change="setDate('dateFormat', $event)">
-          <option value="">Auto (system)</option>
-          <option value="dmy">DD.MM.YYYY</option>
-          <option value="mdy">MM/DD/YYYY</option>
-          <option value="ymd">YYYY-MM-DD</option>
-        </select>
-      </label>
-      <label class="row">
-        <span>Time format</span>
-        <select :value="dateSettings.timeFormat" @change="setDate('timeFormat', $event)">
-          <option value="">Auto (system)</option>
-          <option value="24">24-hour (23:04)</option>
-          <option value="12">12-hour (11:04 PM)</option>
-        </select>
-      </label>
-      <label class="row">
-        <span>Number format</span>
-        <select :value="dateSettings.numberFormat" @change="setDate('numberFormat', $event)">
-          <option value="">Auto (system)</option>
-          <option value="comma">1,234.5</option>
-          <option value="dot">1.234,5</option>
-          <option value="space">1 234,5</option>
-        </select>
-      </label>
-      <p class="hint preview">Now: {{ formatDateTime(now) }} · {{ formatNumber(1234.5) }}</p>
-    </div>
-    <p v-if="dateError" class="error">{{ dateError }}</p>
+    <section>
+      <div>
+        <h2>Date, Time &amp; Numbers</h2>
+      </div>
+      <div class="controls">
+        <div class="card">
+          <label class="row">
+            <span>Time zone</span>
+            <select :value="dateSettings.timeZone" @change="setDate('timeZone', $event)">
+              <option value="">Auto ({{ systemTimeZone }})</option>
+              <option v-for="z in timeZones" :key="z" :value="z">{{ z }}</option>
+            </select>
+          </label>
+          <label class="row">
+            <span>Date format</span>
+            <select :value="dateSettings.dateFormat" @change="setDate('dateFormat', $event)">
+              <option value="">Auto (system)</option>
+              <option value="dmy">DD.MM.YYYY</option>
+              <option value="mdy">MM/DD/YYYY</option>
+              <option value="ymd">YYYY-MM-DD</option>
+            </select>
+          </label>
+          <label class="row">
+            <span>Time format</span>
+            <select :value="dateSettings.timeFormat" @change="setDate('timeFormat', $event)">
+              <option value="">Auto (system)</option>
+              <option value="24">24-hour (23:04)</option>
+              <option value="12">12-hour (11:04 PM)</option>
+            </select>
+          </label>
+          <label class="row">
+            <span>Number format</span>
+            <select :value="dateSettings.numberFormat" @change="setDate('numberFormat', $event)">
+              <option value="">Auto (system)</option>
+              <option value="comma">1,234.5</option>
+              <option value="dot">1.234,5</option>
+              <option value="space">1 234,5</option>
+            </select>
+          </label>
+          <p class="hint preview">Now: {{ formatDateTime(now) }} · {{ formatNumber(1234.5) }}</p>
+        </div>
+        <p v-if="dateError" class="error">{{ dateError }}</p>
+      </div>
+    </section>
 
-    <h2>Privacy</h2>
-    <label class="toggle">
-      <span>
-        <strong>Hide my info</strong>
-        <span class="hint">Masks your name, avatar and SteamID on screen, e.g. while streaming.</span>
-      </span>
-      <input type="checkbox" role="switch" :checked="hideInfo" @change="toggleHideInfo"/>
-      <span class="switch" aria-hidden="true"></span>
-    </label>
-    <p v-if="hideError" class="error">{{ hideError }}</p>
-
-    <p v-if="version" class="hint version">Akron v{{ version }}</p>
+    <section>
+      <div>
+        <h2>Privacy</h2>
+      </div>
+      <div class="controls">
+        <label class="toggle">
+          <span>
+            <strong>Hide my info</strong>
+            <span class="hint">Masks your name, avatar and SteamID on screen, e.g. while streaming.</span>
+          </span>
+          <input type="checkbox" role="switch" :checked="hideInfo" @change="toggleHideInfo"/>
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <p v-if="hideError" class="error">{{ hideError }}</p>
+      </div>
+    </section>
   </main>
 </template>
 
 <style scoped>
-.setup {
-  padding-top: 24px;
+.settings {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+h1 {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.version {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Title and description on the left, controls on the right; the right column is never narrower than the old 480px layout */
+section {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--space-2) 32px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 739.98px) {
+  section {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 h2 {
-  margin: 28px 0 4px;
+  margin: 0 0 4px;
   font-size: 1.1em;
+}
+
+.controls > :deep(:first-child) {
+  margin-top: 0;
+}
+
+.controls :deep(form) {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.controls :deep(form input) {
+  flex: 1;
+  min-width: 0;
 }
 
 .profile {
@@ -318,10 +392,6 @@ select {
 select option {
   background: var(--bg-raised);
   color: var(--text);
-}
-
-.version {
-  margin-top: 32px;
 }
 
 .toggle input {
