@@ -3,6 +3,7 @@ import {onMounted, onUnmounted, ref, useTemplateRef} from 'vue'
 import {main} from '../../wailsjs/go/models'
 import {Quit} from '../../wailsjs/runtime/runtime'
 import AvatarPlaceholder from './AvatarPlaceholder.vue'
+import logo from '../assets/logo.png'
 
 // profile is null until it loads, or if Steam couldn't be reached; then only the name and gear show
 // hideInfo swaps the name and avatar for placeholders
@@ -32,7 +33,7 @@ onUnmounted(() => {
 
 <template>
   <header>
-    <button class="home" @click="$emit('home')">Akron</button>
+    <button class="home" @click="$emit('home')"><img :src="logo" alt="" width="24" height="24"/>Akron</button>
     <div class="right">
       <div v-if="profile" class="profile">
         <AvatarPlaceholder v-if="hideInfo" :size="28"/>
@@ -96,6 +97,8 @@ button:hover {
 }
 
 .home {
+  align-items: center;
+  gap: var(--space-2);
   color: var(--text);
   font-weight: bold;
 }
