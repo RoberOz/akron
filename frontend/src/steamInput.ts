@@ -1,4 +1,7 @@
 // Input rules for the API key and profile fields; the same checks run again in Go (steam.go)
+import {i18n} from './i18n'
+
+const {t} = i18n.global
 
 const STEAMID_PREFIX = '7656119'
 
@@ -14,19 +17,19 @@ export function profileProblem(input: string): string {
   const v = input.trim()
   if (/^\d+$/.test(v)) {
     if (!v.startsWith(STEAMID_PREFIX.slice(0, v.length)) || v.length > 17) {
-      return `A SteamID64 has 17 digits and starts with ${STEAMID_PREFIX}.`
+      return t('steamInput.idPrefix', {prefix: STEAMID_PREFIX})
     }
-    return v.length < 17 ? 'A SteamID64 has 17 digits.' : ''
+    return v.length < 17 ? t('steamInput.idLength') : ''
   }
   const m = v.match(/^(?:https?:\/\/)?(?:www\.)?steamcommunity\.com\/(id|profiles)\/([^/?#]+)\/?(?:[?#].*)?$/)
   if (!m) {
-    return 'Enter a SteamID64 or a steamcommunity.com/profiles/… or /id/… link.'
+    return t('steamInput.format')
   }
   if (m[1] === 'profiles' && !isSteamID(m[2])) {
-    return "This profile link doesn't contain a valid SteamID64."
+    return t('errors.profileLinkBadId')
   }
   if (m[1] === 'id' && !/^[A-Za-z0-9_-]{2,32}$/.test(m[2])) {
-    return "This profile link isn't valid."
+    return t('errors.profileLinkInvalid')
   }
   return ''
 }

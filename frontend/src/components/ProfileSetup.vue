@@ -2,6 +2,7 @@
 import {ref} from 'vue'
 import {FindProfile, SaveProfile} from '../../wailsjs/go/main/App'
 import {main} from '../../wailsjs/go/models'
+import {errorText} from '../i18n'
 import ProfileForm from './ProfileForm.vue'
 
 const emit = defineEmits<{ saved: [] }>()
@@ -17,7 +18,7 @@ async function run(action: () => Promise<void>) {
   try {
     await action()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = errorText(e)
   } finally {
     busy.value = false
   }
@@ -35,17 +36,17 @@ const confirm = () => run(async () => {
 
 <template>
   <main class="setup">
-    <p class="step">Step 2 of 2</p>
-    <h1>Your Steam profile</h1>
+    <p class="step">{{ $t('setup.step', {step: 2}) }}</p>
+    <h1>{{ $t('setup.profileTitle') }}</h1>
 
     <template v-if="!profile">
-      <p>Paste your Steam profile link or your SteamID64.</p>
+      <p>{{ $t('setup.enterProfile') }}</p>
       <ProfileForm v-model="input" :busy="busy" placeholder="https://steamcommunity.com/profiles/7656119…"
                    @submit="find"/>
     </template>
 
     <template v-else>
-      <p>Is this you?</p>
+      <p>{{ $t('setup.isThisYou') }}</p>
       <div class="profile">
         <img v-if="profile.avatarUrl" :src="profile.avatarUrl" alt="" width="64" height="64"/>
         <div>
@@ -54,8 +55,8 @@ const confirm = () => run(async () => {
         </div>
       </div>
       <form @submit.prevent="confirm">
-        <button type="submit" :disabled="busy">{{ busy ? 'Saving…' : "Yes, that's me" }}</button>
-        <button type="button" :disabled="busy" @click="profile = null">No</button>
+        <button type="submit" :disabled="busy">{{ busy ? $t('common.saving') : $t('setup.yesMe') }}</button>
+        <button type="button" :disabled="busy" @click="profile = null">{{ $t('common.no') }}</button>
       </form>
     </template>
 

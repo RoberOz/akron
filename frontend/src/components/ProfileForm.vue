@@ -23,7 +23,7 @@ function onBlur() {
     <input v-model="input" :type="masked ? 'password' : 'text'" :placeholder="placeholder"
            autocomplete="off" spellcheck="false" :disabled="busy" @focus="onFocus" @blur="onBlur"/>
     <button type="submit" :disabled="busy || !input.trim() || !!profileProblem(input) || isCurrent()">
-      {{ busy ? 'Searching…' : 'Find' }}
+      {{ busy ? $t('common.searching') : $t('common.find') }}
     </button>
   </form>
   <p v-if="input.trim() && profileProblem(input)" class="error">{{ profileProblem(input) }}</p>

@@ -1,0 +1,168 @@
+{
+  "languageName": "Türkçe",
+  "common": {
+    "back": "← Geri",
+    "no": "Hayır",
+    "saving": "Kaydediliyor…",
+    "checking": "Kontrol ediliyor…",
+    "searching": "Aranıyor…",
+    "find": "Bul",
+    "close": "Kapat",
+    "menu": "Menü",
+    "settings": "Ayarlar",
+    "quit": "Çıkış",
+    "loadingLibrary": "Kütüphaneniz yükleniyor…",
+    "scanning": "Oyunlar taranıyor: {done} / {total}…",
+    "getKey": "{link} adresinden ücretsiz bir anahtar alabilirsiniz."
+  },
+  "app": {
+    "configError": "Ayarlar okunamadı: {error}"
+  },
+  "apiKey": {
+    "length": "{n} / 32 karakter"
+  },
+  "steamInput": {
+    "idPrefix": "SteamID64 17 haneden oluşur ve {prefix} ile başlar.",
+    "idLength": "SteamID64 17 haneden oluşur.",
+    "format": "Bir SteamID64 ya da steamcommunity.com/profiles/… veya /id/… bağlantısı girin."
+  },
+  "setup": {
+    "step": "Adım {step} / 2",
+    "welcome": "Hoş geldiniz",
+    "enterKey": "Steam Web API anahtarınızı girin. Anahtar yalnızca bu bilgisayarda saklanır.",
+    "next": "İleri",
+    "keyPlaceholder": "Steam Web API anahtarı (32 karakter)",
+    "noKey": "Anahtarınız yok mu? {link} adresinden ücretsiz bir anahtar alabilirsiniz.",
+    "profileTitle": "Steam profiliniz",
+    "enterProfile": "Steam profil bağlantınızı veya SteamID64'ünüzü yapıştırın.",
+    "isThisYou": "Bu siz misiniz?",
+    "yesMe": "Evet, benim"
+  },
+  "home": {
+    "tagline": "Steam için başarım takipçisi",
+    "perfectGames": "Tamamlanmış oyunlar",
+    "unlocked": "Açılan başarımlar",
+    "averageCompletion": "Ortalama tamamlama",
+    "notStarted": "Başlanmamış"
+  },
+  "pages": {
+    "perfect": {
+      "title": "Tamamlanmış Oyunlar",
+      "description": "Tüm başarım setleri tamamlanmış oyunlar",
+      "empty": "Henüz tamamlanmış oyun yok."
+    },
+    "almost": {
+      "title": "Neredeyse Tamamlanmış",
+      "description": "%100'e yakın, bitmemiş oyunlar",
+      "empty": "{percent} veya üzerinde bitmemiş oyun yok."
+    },
+    "hidden": {
+      "title": "Gizlenen Oyunlar",
+      "description": "Neredeyse Tamamlanmış veya Başlanmamış listesinden gizlediğiniz oyunlar",
+      "empty": "Gizlenen oyun yok."
+    },
+    "unplayed": {
+      "title": "Başlanmamış",
+      "description": "Hiç oynamadığınız oyunlar",
+      "empty": "Oynanmamış oyun yok."
+    }
+  },
+  "games": {
+    "broken": "{n} bozuk",
+    "updated": "Güncellenme: {date}",
+    "scanning": "Taranıyor…",
+    "clearCache": "Önbelleği temizle",
+    "threshold": "Başarımların en az % {input} kadarı açılmış",
+    "showHidden": "Gizlenenleri göster ({n})",
+    "confirmClear": "Önbellek temizlenecek. Bir sonraki sayfa açılışında tüm kütüphaneniz yeniden taranacak.",
+    "ok": "Tamam",
+    "cancel": "İptal",
+    "privateSkipped": "Steam başarımlarını gizli tuttuğu için {n} oyun atlandı.",
+    "brokenHint": "Kırmızı satırlar daha önce %100'dü, ancak sonradan yeni başarımlar veya setler eklendi."
+  },
+  "table": {
+    "search": "Oyun ara…",
+    "name": "Ad",
+    "achievements": "Başarımlar",
+    "left": "Kalan",
+    "sets": "Setler",
+    "playtime": "Oynama süresi",
+    "hiddenOn": "Gizlenme tarihi",
+    "perfectedOn": "Tamamlanma tarihi",
+    "hours": "{hours} sa",
+    "noMatch": "\"{search}\" ile eşleşen oyun yok."
+  },
+  "achievements": {
+    "left": "{n} başarım kaldı",
+    "show": "Listede göster",
+    "hide": "Listeden gizle",
+    "hidden": "Gizli başarım",
+    "reveal": "Göstermek için tıklayın"
+  },
+  "update": {
+    "available": "Akron {version} sürümü mevcut.",
+    "updating": "Güncelleniyor…",
+    "update": "Güncelle"
+  },
+  "settings": {
+    "apiKey": "Steam Web API anahtarı",
+    "keySaved": "Kayıtlı bir anahtar var. Değiştirmek için yenisini girin.",
+    "save": "Kaydet",
+    "keyPlaceholder": "Yeni API anahtarı (32 karakter)",
+    "newKeySaved": "Yeni anahtar kaydedildi.",
+    "profile": "Steam profili",
+    "profilePlaceholder": "Yeni profil bağlantısı veya SteamID64",
+    "switchProfile": "Bu profile geçilsin mi?",
+    "yesSwitch": "Evet, geç",
+    "language": "Dil",
+    "dateTime": "Tarih, Saat ve Sayılar",
+    "timeZone": "Saat dilimi",
+    "autoZone": "Otomatik ({zone})",
+    "autoSystem": "Otomatik (sistem)",
+    "dateFormat": "Tarih biçimi",
+    "timeFormat": "Saat biçimi",
+    "hour24": "24 saat (23:04)",
+    "hour12": "12 saat (11:04 PM)",
+    "numberFormat": "Sayı biçimi",
+    "percentFormat": "Yüzde biçimi",
+    "now": "Şimdi: {date} · {number} · {percent}",
+    "privacy": "Gizlilik",
+    "hideInfo": "Bilgilerimi gizle",
+    "hideInfoHint": "Adınızı, avatarınızı ve SteamID'nizi ekranda gizler; örneğin yayın yaparken.",
+    "disclaimer": "Akron; Valve Corporation veya Steam ile bağlantılı değildir, onlar tarafından onaylanmamış veya desteklenmemektedir. Steam verileri, hiçbir garanti verilmeksizin olduğu gibi sunulur."
+  },
+  "errors": {
+    "apiKeyAlreadySaved": "Bu anahtar zaten kayıtlı.",
+    "invalidSteamId": "Geçersiz SteamID64.",
+    "noProfileSaved": "Kayıtlı Steam profili yok.",
+    "noApiKeySaved": "Kayıtlı API anahtarı yok.",
+    "apiKeyDecryptFailed": "Kayıtlı API anahtarının şifresi çözülemedi.",
+    "invalidLanguage": "Geçersiz dil.",
+    "invalidTimeZone": "Geçersiz saat dilimi.",
+    "invalidDateFormat": "Geçersiz tarih biçimi.",
+    "invalidTimeFormat": "Geçersiz saat biçimi.",
+    "invalidNumberFormat": "Geçersiz sayı biçimi.",
+    "invalidPercentFormat": "Geçersiz yüzde biçimi.",
+    "gameListPrivate": "Oyun listeniz alınamadı. Steam profilinizin ve \"Oyun detayları\" ayarının herkese açık olması gerekir.",
+    "steamUnexpectedStatus": "Steam'den beklenmeyen yanıt alındı (HTTP {status}). Daha sonra tekrar deneyin.",
+    "steamBadResponse": "Steam'in yanıtı okunamadı.",
+    "steamRateLimited": "Steam istekleri sınırlıyor. Bir dakika sonra tekrar deneyin.",
+    "steamUnreachable": "Steam'e ulaşılamadı. İnternet bağlantınızı kontrol edin.",
+    "apiKeyRejected": "Steam API anahtarını reddetti.",
+    "apiKeyInvalidFormat": "Anahtar 32 onaltılık (hex) karakterden oluşmalıdır.",
+    "profileInputInvalid": "SteamID64'ünüzü veya profil bağlantınızı girin.",
+    "profileLinkBadId": "Bu profil bağlantısı geçerli bir SteamID64 içermiyor.",
+    "profileLinkInvalid": "Bu profil bağlantısı geçerli değil.",
+    "profileLinkNotFound": "Bu bağlantı için Steam profili bulunamadı.",
+    "profileIdNotFound": "Bu kimliğe sahip bir Steam profili bulunamadı.",
+    "updateCheckUnreachable": "Güncellemeleri denetlemek için GitHub'a ulaşılamadı.",
+    "updateCheckFailed": "Güncellemeler denetlenemedi.",
+    "updateSaveFailed": "Güncelleme kaydedilemedi.",
+    "updateDownloadFailed": "Güncelleme indirilemedi.",
+    "updateDamaged": "İndirilen güncelleme bozuk. Tekrar deneyin.",
+    "appImageReplaceFailed": "AppImage değiştirilemedi. Yenisini sürümler sayfasından indirin.",
+    "updatedReopen": "Akron güncellendi. Yeni sürümü kullanmak için uygulamayı yeniden açın.",
+    "updateCancelled": "Güncelleme iptal edildi.",
+    "unknown": "Bir şeyler ters gitti. Tekrar deneyin."
+  }
+}

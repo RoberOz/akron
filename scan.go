@@ -78,7 +78,7 @@ func getOwnedGames(key, steamID string) ([]ownedGame, error) {
 		return nil, err
 	}
 	if res.Response.Games == nil {
-		return nil, errors.New(`Could not get your game list. Your Steam profile and its "Game details" must be public.`)
+		return nil, &appError{Code: "gameListPrivate"}
 	}
 	return *res.Response.Games, nil
 }
@@ -111,7 +111,7 @@ func getPlayerAchievements(key, steamID string, appID int) ([]playerAchievement,
 	case http.StatusForbidden: // "Profile is not public", returned per game for games marked private
 		return nil, errPrivateGame
 	default:
-		return nil, fmt.Errorf("Unexpected response from Steam (HTTP %d). Try again later.", status)
+		return nil, &appError{Code: "steamUnexpectedStatus", Params: map[string]int{"status": status}}
 	}
 	var res struct {
 		PlayerStats struct {
@@ -119,7 +119,7 @@ func getPlayerAchievements(key, steamID string, appID int) ([]playerAchievement,
 		} `json:"playerstats"`
 	}
 	if err := json.Unmarshal(body, &res); err != nil {
-		return nil, errors.New("Could not read Steam's response.")
+		return nil, &appError{Code: "steamBadResponse"}
 	}
 	return res.PlayerStats.Achievements, nil
 }

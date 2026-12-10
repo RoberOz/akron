@@ -3,9 +3,12 @@ import {computed, onMounted, onUnmounted, ref} from 'vue'
 import {GetLibrary} from '../../wailsjs/go/main/App'
 import {main} from '../../wailsjs/go/models'
 import {EventsOn} from '../../wailsjs/runtime/runtime'
-import {formatNumber} from '../dates'
+import {formatNumber, formatPercent} from '../dates'
+import {errorText} from '../i18n'
+import {useI18n} from 'vue-i18n'
 
 defineEmits<{ open: ['perfect' | 'almost' | 'hidden' | 'unplayed'] }>()
+const {t} = useI18n()
 
 const library = ref<main.Library | null>(null)
 const progress = ref('')
@@ -15,12 +18,12 @@ const loading = ref(true)
 let stopListening: () => void
 onMounted(async () => {
   stopListening = EventsOn('scan:progress', (done: number, total: number) => {
-    progress.value = `Scanning ${done} / ${total} games…`
+    progress.value = t('common.scanning', {done, total})
   })
   try {
     library.value = await GetLibrary()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = errorText(e)
   } finally {
     loading.value = false
   }
@@ -36,10 +39,10 @@ const metrics = computed(() => {
   const agcr = started.length ? started.reduce((n, g) => n + g.unlocked / g.total, 0) * 100 / started.length : 0
   return [
     // Same rule as isPerfect in GamesPage
-    {label: 'Perfect games', value: formatNumber(all.filter(g => g.completed && g.unlocked === g.total).length)},
-    {label: 'Achievements unlocked', value: `${sum('unlocked')} / ${sum('total')}`},
-    {label: 'Average completion', value: `${Math.floor(agcr)}%`},
-    {label: 'Not started', value: formatNumber(all.filter(g => g.playtime === 0).length)},
+    {label: t('home.perfectGames'), value: formatNumber(all.filter(g => g.completed && g.unlocked === g.total).length)},
+    {label: t('home.unlocked'), value: `${sum('unlocked')} / ${sum('total')}`},
+    {label: t('home.averageCompletion'), value: formatPercent(Math.floor(agcr))},
+    {label: t('home.notStarted'), value: formatNumber(all.filter(g => g.playtime === 0).length)},
   ]
 })
 </script>
@@ -47,8 +50,8 @@ const metrics = computed(() => {
 <template>
   <main class="home">
     <h1>Akron</h1>
-    <p class="hint">Achievement tracker for Steam</p>
-    <p v-if="loading" class="hint">{{ progress || 'Loading your library…' }}</p>
+    <p class="hint">{{ $t('home.tagline') }}</p>
+    <p v-if="loading" class="hint">{{ progress || $t('common.loadingLibrary') }}</p>
     <p v-if="error" class="error">{{ error }}</p>
     <section v-if="library" class="metrics">
       <div v-for="m in metrics" :key="m.label">
@@ -58,20 +61,20 @@ const metrics = computed(() => {
     </section>
     <nav>
       <button @click="$emit('open', 'perfect')">
-        <strong>Perfect Games</strong>
-        <span class="hint">Games with every achievement set completed</span>
+        <strong>{{ $t('pages.perfect.title') }}</strong>
+        <span class="hint">{{ $t('pages.perfect.description') }}</span>
       </button>
       <button @click="$emit('open', 'almost')">
-        <strong>Almost Perfect</strong>
-        <span class="hint">Unfinished games close to 100%</span>
+        <strong>{{ $t('pages.almost.title') }}</strong>
+        <span class="hint">{{ $t('pages.almost.description') }}</span>
       </button>
       <button @click="$emit('open', 'hidden')">
-        <strong>Hidden Games</strong>
-        <span class="hint">Games you hid from Almost Perfect or Not Started</span>
+        <strong>{{ $t('pages.hidden.title') }}</strong>
+        <span class="hint">{{ $t('pages.hidden.description') }}</span>
       </button>
       <button @click="$emit('open', 'unplayed')">
-        <strong>Not Started</strong>
-        <span class="hint">Games you have never played</span>
+        <strong>{{ $t('pages.unplayed.title') }}</strong>
+        <span class="hint">{{ $t('pages.unplayed.description') }}</span>
       </button>
     </nav>
   </main>

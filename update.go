@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -33,7 +32,7 @@ var (
 func latestRelease() (string, map[string]string, error) {
 	resp, err := httpClient.Get(latestReleaseURL)
 	if err != nil {
-		return "", nil, errors.New("Could not reach GitHub to check for updates.")
+		return "", nil, &appError{Code: "updateCheckUnreachable"}
 	}
 	defer resp.Body.Close()
 	var release struct {
@@ -44,11 +43,11 @@ func latestRelease() (string, map[string]string, error) {
 		} `json:"assets"`
 	}
 	if resp.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&release) != nil {
-		return "", nil, errors.New("Could not check for updates.")
+		return "", nil, &appError{Code: "updateCheckFailed"}
 	}
 	version := strings.TrimPrefix(release.Tag, "v")
 	if !versionPattern.MatchString(version) {
-		return "", nil, errors.New("Could not check for updates.")
+		return "", nil, &appError{Code: "updateCheckFailed"}
 	}
 	links := map[string]string{}
 	for _, a := range release.Assets {
@@ -100,7 +99,7 @@ func (a *App) InstallUpdate() error {
 	}
 	file, err := os.CreateTemp(updateDir(target), ".akron-update-*-"+name)
 	if err != nil {
-		return errors.New("Could not save the update.")
+		return &appError{Code: "updateSaveFailed"}
 	}
 	if err = download(links[name], file, sum); err == nil {
 		err = applyUpdate(file.Name(), target)
@@ -117,7 +116,7 @@ func (a *App) InstallUpdate() error {
 func expectedSum(url, name string) (string, error) {
 	resp, err := httpClient.Get(url)
 	if err != nil {
-		return "", errors.New("Could not download the update.")
+		return "", &appError{Code: "updateDownloadFailed"}
 	}
 	defer resp.Body.Close()
 	lines := bufio.NewScanner(io.LimitReader(resp.Body, 64<<10))
@@ -126,7 +125,7 @@ func expectedSum(url, name string) (string, error) {
 			return sum, nil
 		}
 	}
-	return "", errors.New("Could not download the update.")
+	return "", &appError{Code: "updateDownloadFailed"}
 }
 
 // download saves url to file and fails unless its SHA-256 is sum.
@@ -137,15 +136,15 @@ func download(url string, file *os.File, sum string) error {
 		if err == nil {
 			resp.Body.Close()
 		}
-		return errors.New("Could not download the update.")
+		return &appError{Code: "updateDownloadFailed"}
 	}
 	defer resp.Body.Close()
 	hash := sha256.New()
 	if _, err := io.Copy(io.MultiWriter(file, hash), io.LimitReader(resp.Body, 500<<20)); err != nil {
-		return errors.New("Could not download the update.")
+		return &appError{Code: "updateDownloadFailed"}
 	}
 	if hex.EncodeToString(hash.Sum(nil)) != strings.ToLower(sum) {
-		return errors.New("The downloaded update is damaged. Try again.")
+		return &appError{Code: "updateDamaged"}
 	}
 	return file.Close()
 }

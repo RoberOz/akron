@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"regexp"
 	"slices"
 )
@@ -9,11 +8,12 @@ import (
 // DateSettings is how dates and numbers are shown. Empty fields mean "detected from the system";
 // Locale is the system's date/time locale, used for those defaults.
 type DateSettings struct {
-	TimeZone     string `json:"timeZone"`
-	DateFormat   string `json:"dateFormat"`
-	TimeFormat   string `json:"timeFormat"`
-	NumberFormat string `json:"numberFormat"`
-	Locale       string `json:"locale"`
+	TimeZone      string `json:"timeZone"`
+	DateFormat    string `json:"dateFormat"`
+	TimeFormat    string `json:"timeFormat"`
+	NumberFormat  string `json:"numberFormat"`
+	PercentFormat string `json:"percentFormat"`
+	Locale        string `json:"locale"`
 }
 
 var (
@@ -26,7 +26,7 @@ func (a *App) GetDateSettings() (DateSettings, error) {
 	if err != nil {
 		return DateSettings{}, err
 	}
-	s := DateSettings{TimeZone: cfg.TimeZone, DateFormat: cfg.DateFormat, TimeFormat: cfg.TimeFormat, NumberFormat: cfg.NumberFormat}
+	s := DateSettings{TimeZone: cfg.TimeZone, DateFormat: cfg.DateFormat, TimeFormat: cfg.TimeFormat, NumberFormat: cfg.NumberFormat, PercentFormat: cfg.PercentFormat}
 	// The frontend passes it to Intl, which rejects malformed tags
 	if l := systemTimeLocale(); localePattern.MatchString(l) {
 		s.Locale = l
@@ -36,21 +36,24 @@ func (a *App) GetDateSettings() (DateSettings, error) {
 
 func (a *App) SaveDateSettings(s DateSettings) error {
 	if s.TimeZone != "" && (len(s.TimeZone) > 64 || !timeZonePattern.MatchString(s.TimeZone)) {
-		return errors.New("Invalid time zone.")
+		return &appError{Code: "invalidTimeZone"}
 	}
 	if !slices.Contains([]string{"", "dmy", "mdy", "ymd"}, s.DateFormat) {
-		return errors.New("Invalid date format.")
+		return &appError{Code: "invalidDateFormat"}
 	}
 	if !slices.Contains([]string{"", "24", "12"}, s.TimeFormat) {
-		return errors.New("Invalid time format.")
+		return &appError{Code: "invalidTimeFormat"}
 	}
 	if !slices.Contains([]string{"", "comma", "dot", "space"}, s.NumberFormat) {
-		return errors.New("Invalid number format.")
+		return &appError{Code: "invalidNumberFormat"}
+	}
+	if !slices.Contains([]string{"", "after", "before", "space"}, s.PercentFormat) {
+		return &appError{Code: "invalidPercentFormat"}
 	}
 	cfg, err := loadConfig()
 	if err != nil {
 		return err
 	}
-	cfg.TimeZone, cfg.DateFormat, cfg.TimeFormat, cfg.NumberFormat = s.TimeZone, s.DateFormat, s.TimeFormat, s.NumberFormat
+	cfg.TimeZone, cfg.DateFormat, cfg.TimeFormat, cfg.NumberFormat, cfg.PercentFormat = s.TimeZone, s.DateFormat, s.TimeFormat, s.NumberFormat, s.PercentFormat
 	return saveConfig(cfg)
 }

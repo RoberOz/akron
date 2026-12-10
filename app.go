@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -47,11 +47,29 @@ func (a *App) SetHideInfo(hide bool) error {
 	return saveConfig(cfg)
 }
 
+// GetLanguage returns the saved UI language; empty means English.
+func (a *App) GetLanguage() (string, error) {
+	cfg, err := loadConfig()
+	return cfg.Language, err
+}
+
+func (a *App) SaveLanguage(lang string) error {
+	if !slices.Contains([]string{"", "en", "tr"}, lang) {
+		return &appError{Code: "invalidLanguage"}
+	}
+	cfg, err := loadConfig()
+	if err != nil {
+		return err
+	}
+	cfg.Language = lang
+	return saveConfig(cfg)
+}
+
 func (a *App) SaveAPIKey(key string) error {
 	key = strings.TrimSpace(key)
 	// Don't ask Steam to check the key that's already saved
 	if saved, err := loadAPIKey(); err == nil && saved == key {
-		return errors.New("This key is already saved.")
+		return &appError{Code: "apiKeyAlreadySaved"}
 	}
 	if err := checkAPIKey(key); err != nil {
 		return err
@@ -94,7 +112,7 @@ func (a *App) GetSavedProfile() (Profile, error) {
 
 func (a *App) SaveProfile(steamID string) error {
 	if !steamIDPattern.MatchString(steamID) {
-		return errors.New("Invalid SteamID64.")
+		return &appError{Code: "invalidSteamId"}
 	}
 	cfg, err := loadConfig()
 	if err != nil {
@@ -119,7 +137,7 @@ func savedSteamID() (string, error) {
 		return "", err
 	}
 	if !steamIDPattern.MatchString(cfg.SteamID) {
-		return "", errors.New("No Steam profile saved.")
+		return "", &appError{Code: "noProfileSaved"}
 	}
 	return cfg.SteamID, nil
 }
@@ -193,11 +211,11 @@ func loadAPIKey() (string, error) {
 		return "", err
 	}
 	if cfg.SteamAPIKey == "" {
-		return "", errors.New("No API key saved.")
+		return "", &appError{Code: "noApiKeySaved"}
 	}
 	key, err := unprotectSecret(cfg.SteamAPIKey)
 	if err != nil {
-		return "", errors.New("Could not decrypt the saved API key.")
+		return "", &appError{Code: "apiKeyDecryptFailed"}
 	}
 	return key, nil
 }

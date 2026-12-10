@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {computed, h, ref} from 'vue'
 import {main} from '../../wailsjs/go/models'
-import {formatDate, formatDateTime} from '../dates'
+import {formatDate, formatDateTime, formatPercent} from '../dates'
 
 // showProgress adds the completion % and achievements-left columns and sorts by % by default.
 // Games in hidden (appid → Unix time hidden) get grey rows; showHiddenOn adds the date they were hidden.
@@ -65,23 +65,23 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
 </script>
 
 <template>
-  <input v-model="search" class="search" type="text" placeholder="Search games…" spellcheck="false"/>
+  <input v-model="search" class="search" type="text" :placeholder="$t('table.search')" spellcheck="false"/>
   <table>
     <thead>
     <tr>
-      <th class="sortable" @click="sortBy('name')">Name<SortIcon v-if="sortKey === 'name'"/></th>
-      <th class="sortable num" @click="sortBy('total')">Achievements<SortIcon v-if="sortKey === 'total'"/></th>
+      <th class="sortable" @click="sortBy('name')">{{ $t('table.name') }}<SortIcon v-if="sortKey === 'name'"/></th>
+      <th class="sortable num" @click="sortBy('total')">{{ $t('table.achievements') }}<SortIcon v-if="sortKey === 'total'"/></th>
       <template v-if="showProgress">
         <th class="sortable num" @click="sortBy('percent')">%<SortIcon v-if="sortKey === 'percent'"/></th>
-        <th class="num">Left</th>
+        <th class="num">{{ $t('table.left') }}</th>
       </template>
-      <th class="num">Sets</th>
-      <th v-if="!hidePlaytime" class="sortable num" @click="sortBy('playtime')">Playtime<SortIcon v-if="sortKey === 'playtime'"/></th>
+      <th class="num">{{ $t('table.sets') }}</th>
+      <th v-if="!hidePlaytime" class="sortable num" @click="sortBy('playtime')">{{ $t('table.playtime') }}<SortIcon v-if="sortKey === 'playtime'"/></th>
       <th v-if="showHiddenOn" class="sortable num" @click="sortBy('hiddenOn')">
-        Hidden on<SortIcon v-if="sortKey === 'hiddenOn'"/>
+        {{ $t('table.hiddenOn') }}<SortIcon v-if="sortKey === 'hiddenOn'"/>
       </th>
       <th v-if="showPerfectedOn" class="sortable num" @click="sortBy('perfectedOn')">
-        Perfected on<SortIcon v-if="sortKey === 'perfectedOn'"/>
+        {{ $t('table.perfectedOn') }}<SortIcon v-if="sortKey === 'perfectedOn'"/>
       </th>
     </tr>
     </thead>
@@ -94,18 +94,18 @@ const hours = (minutes: number) => (minutes / 60).toFixed(1)
       <td class="num">{{ g.unlocked }}/{{ g.total }}</td>
       <template v-if="showProgress">
         <td class="num">
-          <span class="bar" :style="{'--pct': percent(g) + '%'}"></span><span class="pct">{{ Math.floor(percent(g)) }}%</span>
+          <span class="bar" :style="{'--pct': percent(g) + '%'}"></span><span class="pct">{{ formatPercent(Math.floor(percent(g))) }}</span>
         </td>
         <td class="num">{{ g.total - g.unlocked }}</td>
       </template>
       <td class="num">{{ g.setsCompleted }}/{{ g.sets }}</td>
-      <td v-if="!hidePlaytime" class="num">{{ hours(g.playtime) }} h</td>
+      <td v-if="!hidePlaytime" class="num">{{ $t('table.hours', {hours: hours(g.playtime)}) }}</td>
       <td v-if="showHiddenOn" class="num">{{ formatDate(hiddenOn(g)) }}</td>
       <td v-if="showPerfectedOn" class="num">{{ perfectedOn(g) ? formatDateTime(perfectedOn(g)) : '—' }}</td>
     </tr>
     </tbody>
   </table>
-  <p v-if="!sorted.length" class="hint">No games match "{{ search }}".</p>
+  <p v-if="!sorted.length" class="hint">{{ $t('table.noMatch', {search}) }}</p>
 </template>
 
 <style scoped>

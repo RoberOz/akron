@@ -3,13 +3,16 @@ import {computed, onMounted, onUnmounted, ref} from 'vue'
 import {ClearCache, GetLibrary, SetHidden} from '../../wailsjs/go/main/App'
 import {main} from '../../wailsjs/go/models'
 import {EventsOn} from '../../wailsjs/runtime/runtime'
-import {formatDateTime} from '../dates'
+import {formatDateTime, formatPercent} from '../dates'
+import {errorText} from '../i18n'
+import {useI18n} from 'vue-i18n'
 import GamesTable from './GamesTable.vue'
 import AchievementsPanel from './AchievementsPanel.vue'
 
 // All pages read the same cached library and only differ in which games they show
 const props = defineProps<{ mode: 'perfect' | 'almost' | 'hidden' | 'unplayed' }>()
 const emit = defineEmits<{ back: [] }>()
+const {t} = useI18n()
 
 const library = ref<main.Library | null>(null)
 const selected = ref<main.GameStats | null>(null)
@@ -23,8 +26,6 @@ const minPercent = ref(80)
 const hidden = ref(new Map<number, number>())
 const showHidden = ref(false)
 
-const message = (e: unknown) => e instanceof Error ? e.message : String(e)
-
 async function load() {
   error.value = ''
   progress.value = ''
@@ -33,7 +34,7 @@ async function load() {
     library.value = await GetLibrary()
     hidden.value = new Map(Object.entries(library.value.hidden ?? {}).map(([id, at]) => [Number(id), at]))
   } catch (e) {
-    error.value = message(e)
+    error.value = errorText(e)
   } finally {
     loading.value = false
   }
@@ -46,7 +47,7 @@ async function clearCache() {
     await ClearCache()
     emit('back')
   } catch (e) {
-    error.value = message(e)
+    error.value = errorText(e)
   }
 }
 
@@ -57,20 +58,19 @@ async function toggleHidden(g: main.GameStats) {
     hide ? hidden.value.set(g.appId, Math.floor(Date.now() / 1000)) : hidden.value.delete(g.appId)
     selected.value = null
   } catch (e) {
-    error.value = message(e)
+    error.value = errorText(e)
   }
 }
 
 let stopListening: () => void
 onMounted(() => {
   stopListening = EventsOn('scan:progress', (done: number, total: number) => {
-    progress.value = `Scanning ${done} / ${total} games…`
+    progress.value = t('common.scanning', {done, total})
   })
   load()
 })
 onUnmounted(() => stopListening())
 
-const title = {perfect: 'Perfect Games', almost: 'Almost Perfect', hidden: 'Hidden Games', unplayed: 'Not Started'}[props.mode]
 // Progress columns only apply to the Almost Perfect and Hidden Games pages; hiding to every page but Perfect Games
 const showProgress = props.mode === 'almost' || props.mode === 'hidden'
 const canHide = props.mode !== 'perfect'
@@ -116,47 +116,47 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
 
 <template>
   <main class="page">
-    <button class="back" @click="$emit('back')">← Back</button>
+    <button class="back" @click="$emit('back')">{{ $t('common.back') }}</button>
     <header>
       <h1>
-        {{ title }}
+        {{ $t(`pages.${mode}.title`) }}
         <span v-if="library" class="count">{{ mode === 'perfect' ? perfectCount : games.length }}</span>
-        <span v-if="brokenCount" class="broken">{{ brokenCount }} broken</span>
+        <span v-if="brokenCount" class="broken">{{ $t('games.broken', {n: brokenCount}) }}</span>
       </h1>
       <div class="actions">
-        <span v-if="library" class="hint">Updated {{ formatDateTime(library.fetchedAt) }}</span>
+        <span v-if="library" class="hint">{{ $t('games.updated', {date: formatDateTime(library.fetchedAt)}) }}</span>
         <button :disabled="loading || confirming" @click="confirming = true">
-          {{ loading ? 'Scanning…' : 'Clear cache' }}
+          {{ loading ? $t('games.scanning') : $t('games.clearCache') }}
         </button>
       </div>
     </header>
 
     <div v-if="mode === 'almost' || mode === 'unplayed'" class="filters">
-      <label v-if="mode === 'almost'" class="threshold">
-        At least
-        <input :value="minPercent" type="text" inputmode="numeric" maxlength="3" @input="setMinPercent"
-               @keydown.up.prevent="stepMinPercent(1)" @keydown.down.prevent="stepMinPercent(-1)"/>
-        % of achievements unlocked
-      </label>
+      <i18n-t v-if="mode === 'almost'" keypath="games.threshold" tag="label" class="threshold">
+        <template #input>
+          <input :value="minPercent" type="text" inputmode="numeric" maxlength="3" @input="setMinPercent"
+                 @keydown.up.prevent="stepMinPercent(1)" @keydown.down.prevent="stepMinPercent(-1)"/>
+        </template>
+      </i18n-t>
       <label v-if="hiddenCount || showHidden">
         <input v-model="showHidden" type="checkbox"/>
-        Show hidden ({{ hiddenCount }})
+        {{ $t('games.showHidden', {n: hiddenCount}) }}
       </label>
     </div>
 
     <div v-if="confirming" class="confirm">
-      <span>The cache will be cleared. Your whole library will be scanned again the next time you open a page.</span>
-      <button @click="clearCache">OK</button>
-      <button class="secondary" @click="confirming = false">Cancel</button>
+      <span>{{ $t('games.confirmClear') }}</span>
+      <button @click="clearCache">{{ $t('games.ok') }}</button>
+      <button class="secondary" @click="confirming = false">{{ $t('games.cancel') }}</button>
     </div>
 
-    <p v-if="loading" class="hint">{{ progress || 'Loading your library…' }}</p>
+    <p v-if="loading" class="hint">{{ progress || $t('common.loadingLibrary') }}</p>
     <p v-if="error" class="error">{{ error }}</p>
     <p v-if="library?.privateGames" class="hint">
-      {{ library.privateGames }} game(s) were skipped because Steam keeps their achievements private.
+      {{ $t('games.privateSkipped', library.privateGames) }}
     </p>
     <p v-if="brokenCount" class="hint">
-      Red rows were 100% before, but new achievements or sets have been added since.
+      {{ $t('games.brokenHint') }}
     </p>
 
     <GamesTable v-if="games.length" :games="games" :show-progress="showProgress"
@@ -164,7 +164,7 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
                 :show-perfected-on="mode === 'perfect'" :hide-playtime="mode === 'unplayed'"
                 @select="selected = $event"/>
     <p v-else-if="library && !loading" class="hint">
-      {{ {perfect: 'No perfect games yet.', almost: `No unfinished games at ${minPercent}% or more.`, hidden: 'No hidden games.', unplayed: 'No unplayed games.'}[mode] }}
+      {{ $t(`pages.${mode}.empty`, {percent: formatPercent(minPercent)}) }}
     </p>
     <AchievementsPanel v-if="selected" :game="selected"
                        :hidden="canHide ? hidden.has(selected.appId) : undefined"

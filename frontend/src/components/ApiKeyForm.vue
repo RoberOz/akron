@@ -24,9 +24,9 @@ function onInput(e: Event) {
     <input :value="shown" type="password" :placeholder="placeholder" maxlength="32"
            autocomplete="off" spellcheck="false" :disabled="busy"
            @input="onInput" @focus="focused = true" @blur="focused = false"/>
-    <button type="submit" :disabled="busy || !isKey(key)">{{ busy ? 'Checking…' : label }}</button>
+    <button type="submit" :disabled="busy || !isKey(key)">{{ busy ? $t('common.checking') : label }}</button>
   </form>
-  <p v-if="key && !isKey(key)" class="hint">{{ key.length }} / 32 characters</p>
+  <p v-if="key && !isKey(key)" class="hint">{{ $t('apiKey.length', {n: key.length}) }}</p>
 </template>
 
 <style scoped>

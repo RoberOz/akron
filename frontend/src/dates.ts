@@ -4,7 +4,7 @@ import {main} from '../wailsjs/go/models'
 // How dates and numbers are shown, loaded once by App and changed in Settings. Empty fields follow the system:
 // its time zone, and the date/time/number style of its locale (which Go reads, since the webview only knows the UI language).
 export const dateSettings = reactive<main.DateSettings>({
-  timeZone: '', dateFormat: '', timeFormat: '', numberFormat: '', locale: ''
+  timeZone: '', dateFormat: '', timeFormat: '', numberFormat: '', percentFormat: '', locale: ''
 })
 
 // A time zone or locale Intl doesn't know falls back to the system's
@@ -49,3 +49,10 @@ export const formatDateTime = (unix: number) => `${formatDate(unix)} ${formatTim
 // en-US / de-DE / fr-FR give 1,234.5 / 1.234,5 / 1 234,5; the system locale decides when the format isn't set
 export const formatNumber = (n: number) =>
     n.toLocaleString({comma: 'en-US', dot: 'de-DE', space: 'fr-FR'}[dateSettings.numberFormat] ?? locale())
+
+// 41% / %41 / 41 % with the number in the number format; the system locale places the sign when the format isn't set
+export function formatPercent(n: number) {
+  const num = formatNumber(n)
+  return {after: `${num}%`, before: `%${num}`, space: `${num} %`}[dateSettings.percentFormat] ??
+      new Intl.NumberFormat(locale(), {style: 'percent'}).formatToParts(0).map(p => p.type === 'integer' ? num : p.value).join('')
+}

@@ -3,7 +3,6 @@
 package main
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 
@@ -34,7 +33,7 @@ func applyUpdate(setup, dir string) error {
 	file, _ := windows.UTF16PtrFromString(setup)
 	args, _ := windows.UTF16PtrFromString("/S /relaunch /D=" + dir) // /D= must come last and unquoted
 	if windows.ShellExecute(0, verb, file, args, nil, windows.SW_SHOWNORMAL) != nil {
-		return errors.New("The update was cancelled.")
+		return &appError{Code: "updateCancelled"}
 	}
 	return nil
 }

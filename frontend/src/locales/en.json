@@ -1,0 +1,168 @@
+{
+  "languageName": "English",
+  "common": {
+    "back": "← Back",
+    "no": "No",
+    "saving": "Saving…",
+    "checking": "Checking…",
+    "searching": "Searching…",
+    "find": "Find",
+    "close": "Close",
+    "menu": "Menu",
+    "settings": "Settings",
+    "quit": "Quit",
+    "loadingLibrary": "Loading your library…",
+    "scanning": "Scanning {done} / {total} games…",
+    "getKey": "Get a free key at {link}"
+  },
+  "app": {
+    "configError": "Could not read config: {error}"
+  },
+  "apiKey": {
+    "length": "{n} / 32 characters"
+  },
+  "steamInput": {
+    "idPrefix": "A SteamID64 has 17 digits and starts with {prefix}.",
+    "idLength": "A SteamID64 has 17 digits.",
+    "format": "Enter a SteamID64 or a steamcommunity.com/profiles/… or /id/… link."
+  },
+  "setup": {
+    "step": "Step {step} of 2",
+    "welcome": "Welcome",
+    "enterKey": "Enter your Steam Web API key. It is stored only on this computer.",
+    "next": "Next",
+    "keyPlaceholder": "Steam Web API key (32 characters)",
+    "noKey": "Don't have one? Get a free key at {link}",
+    "profileTitle": "Your Steam profile",
+    "enterProfile": "Paste your Steam profile link or your SteamID64.",
+    "isThisYou": "Is this you?",
+    "yesMe": "Yes, that's me"
+  },
+  "home": {
+    "tagline": "Achievement tracker for Steam",
+    "perfectGames": "Perfect games",
+    "unlocked": "Achievements unlocked",
+    "averageCompletion": "Average completion",
+    "notStarted": "Not started"
+  },
+  "pages": {
+    "perfect": {
+      "title": "Perfect Games",
+      "description": "Games with every achievement set completed",
+      "empty": "No perfect games yet."
+    },
+    "almost": {
+      "title": "Almost Perfect",
+      "description": "Unfinished games close to 100%",
+      "empty": "No unfinished games at {percent} or more."
+    },
+    "hidden": {
+      "title": "Hidden Games",
+      "description": "Games you hid from Almost Perfect or Not Started",
+      "empty": "No hidden games."
+    },
+    "unplayed": {
+      "title": "Not Started",
+      "description": "Games you have never played",
+      "empty": "No unplayed games."
+    }
+  },
+  "games": {
+    "broken": "{n} broken",
+    "updated": "Updated {date}",
+    "scanning": "Scanning…",
+    "clearCache": "Clear cache",
+    "threshold": "At least {input} % of achievements unlocked",
+    "showHidden": "Show hidden ({n})",
+    "confirmClear": "The cache will be cleared. Your whole library will be scanned again the next time you open a page.",
+    "ok": "OK",
+    "cancel": "Cancel",
+    "privateSkipped": "{n} game was skipped because Steam keeps its achievements private. | {n} games were skipped because Steam keeps their achievements private.",
+    "brokenHint": "Red rows were 100% before, but new achievements or sets have been added since."
+  },
+  "table": {
+    "search": "Search games…",
+    "name": "Name",
+    "achievements": "Achievements",
+    "left": "Left",
+    "sets": "Sets",
+    "playtime": "Playtime",
+    "hiddenOn": "Hidden on",
+    "perfectedOn": "Perfected on",
+    "hours": "{hours} h",
+    "noMatch": "No games match \"{search}\"."
+  },
+  "achievements": {
+    "left": "{n} achievement left | {n} achievements left",
+    "show": "Show in list",
+    "hide": "Hide from list",
+    "hidden": "Hidden achievement",
+    "reveal": "Click to reveal"
+  },
+  "update": {
+    "available": "Akron {version} is available.",
+    "updating": "Updating…",
+    "update": "Update"
+  },
+  "settings": {
+    "apiKey": "Steam Web API key",
+    "keySaved": "A key is saved. Enter a new one to replace it.",
+    "save": "Save",
+    "keyPlaceholder": "New API key (32 characters)",
+    "newKeySaved": "New key saved.",
+    "profile": "Steam profile",
+    "profilePlaceholder": "New profile link or SteamID64",
+    "switchProfile": "Switch to this profile?",
+    "yesSwitch": "Yes, switch",
+    "language": "Language",
+    "dateTime": "Date, Time & Numbers",
+    "timeZone": "Time zone",
+    "autoZone": "Auto ({zone})",
+    "autoSystem": "Auto (system)",
+    "dateFormat": "Date format",
+    "timeFormat": "Time format",
+    "hour24": "24-hour (23:04)",
+    "hour12": "12-hour (11:04 PM)",
+    "numberFormat": "Number format",
+    "percentFormat": "Percent format",
+    "now": "Now: {date} · {number} · {percent}",
+    "privacy": "Privacy",
+    "hideInfo": "Hide my info",
+    "hideInfoHint": "Masks your name, avatar and SteamID on screen, e.g. while streaming.",
+    "disclaimer": "Akron is not affiliated with, endorsed by, or sponsored by Valve Corporation or Steam. Steam data is provided as is, without any warranty."
+  },
+  "errors": {
+    "apiKeyAlreadySaved": "This key is already saved.",
+    "invalidSteamId": "Invalid SteamID64.",
+    "noProfileSaved": "No Steam profile saved.",
+    "noApiKeySaved": "No API key saved.",
+    "apiKeyDecryptFailed": "Could not decrypt the saved API key.",
+    "invalidLanguage": "Invalid language.",
+    "invalidTimeZone": "Invalid time zone.",
+    "invalidDateFormat": "Invalid date format.",
+    "invalidTimeFormat": "Invalid time format.",
+    "invalidNumberFormat": "Invalid number format.",
+    "invalidPercentFormat": "Invalid percent format.",
+    "gameListPrivate": "Could not get your game list. Your Steam profile and its \"Game details\" must be public.",
+    "steamUnexpectedStatus": "Unexpected response from Steam (HTTP {status}). Try again later.",
+    "steamBadResponse": "Could not read Steam's response.",
+    "steamRateLimited": "Steam is limiting requests. Try again in a minute.",
+    "steamUnreachable": "Could not reach Steam. Check your internet connection.",
+    "apiKeyRejected": "Steam rejected the API key.",
+    "apiKeyInvalidFormat": "The key must be 32 hexadecimal characters.",
+    "profileInputInvalid": "Enter your SteamID64 or profile link.",
+    "profileLinkBadId": "This profile link doesn't contain a valid SteamID64.",
+    "profileLinkInvalid": "This profile link isn't valid.",
+    "profileLinkNotFound": "No Steam profile found for this link.",
+    "profileIdNotFound": "No Steam profile found with this ID.",
+    "updateCheckUnreachable": "Could not reach GitHub to check for updates.",
+    "updateCheckFailed": "Could not check for updates.",
+    "updateSaveFailed": "Could not save the update.",
+    "updateDownloadFailed": "Could not download the update.",
+    "updateDamaged": "The downloaded update is damaged. Try again.",
+    "appImageReplaceFailed": "Could not replace the AppImage. Download the new one from the releases page.",
+    "updatedReopen": "Akron was updated. Open it again to use the new version.",
+    "updateCancelled": "The update was cancelled.",
+    "unknown": "Something went wrong. Try again."
+  }
+}

@@ -2,6 +2,7 @@
 import {onMounted, ref} from 'vue'
 import {GetDateSettings, GetSavedProfile, GetSetupStatus} from '../wailsjs/go/main/App'
 import {setDateSettings} from './dates'
+import {errorText} from './i18n'
 import {main} from '../wailsjs/go/models'
 import ApiKeySetup from './components/ApiKeySetup.vue'
 import ProfileSetup from './components/ProfileSetup.vue'
@@ -23,7 +24,7 @@ async function refresh() {
   try {
     status.value = await GetSetupStatus()
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = errorText(e)
     return
   }
   hideInfo.value = status.value.hideInfo
@@ -38,7 +39,7 @@ onMounted(refresh)
 </script>
 
 <template>
-  <p v-if="error" class="error">Could not read config: {{ error }}</p>
+  <p v-if="error" class="error">{{ $t('app.configError', {error}) }}</p>
   <template v-else-if="status">
     <ApiKeySetup v-if="!status.hasApiKey" @saved="refresh"/>
     <ProfileSetup v-else-if="!status.hasProfile" @saved="refresh"/>

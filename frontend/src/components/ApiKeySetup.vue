@@ -2,6 +2,7 @@
 import {ref} from 'vue'
 import {SaveAPIKey} from '../../wailsjs/go/main/App'
 import {BrowserOpenURL} from '../../wailsjs/runtime/runtime'
+import {errorText} from '../i18n'
 import ApiKeyForm from './ApiKeyForm.vue'
 
 const emit = defineEmits<{ saved: [] }>()
@@ -17,7 +18,7 @@ async function save() {
     await SaveAPIKey(key.value)
     emit('saved')
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = errorText(e)
   } finally {
     saving.value = false
   }
@@ -26,15 +27,16 @@ async function save() {
 
 <template>
   <main class="setup">
-    <p class="step">Step 1 of 2</p>
-    <h1>Welcome</h1>
-    <p>Enter your Steam Web API key. It is stored only on this computer.</p>
-    <ApiKeyForm v-model="key" label="Next" :busy="saving" placeholder="Steam Web API key (32 characters)"
+    <p class="step">{{ $t('setup.step', {step: 1}) }}</p>
+    <h1>{{ $t('setup.welcome') }}</h1>
+    <p>{{ $t('setup.enterKey') }}</p>
+    <ApiKeyForm v-model="key" :label="$t('setup.next')" :busy="saving" :placeholder="$t('setup.keyPlaceholder')"
                 @submit="save"/>
     <p v-if="error" class="error">{{ error }}</p>
-    <p class="hint">
-      Don't have one? Get a free key at
-      <a href="#" @click.prevent="BrowserOpenURL('https://steamcommunity.com/dev/apikey')">steamcommunity.com/dev/apikey</a>
-    </p>
+    <i18n-t keypath="setup.noKey" tag="p" class="hint">
+      <template #link>
+        <a href="#" @click.prevent="BrowserOpenURL('https://steamcommunity.com/dev/apikey')">steamcommunity.com/dev/apikey</a>
+      </template>
+    </i18n-t>
   </main>
 </template>

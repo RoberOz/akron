@@ -2,8 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -55,9 +53,9 @@ func steamRequest(method string, params url.Values) (int, []byte, error) {
 		}
 	}
 	if status == http.StatusTooManyRequests {
-		return 0, nil, errors.New("Steam is limiting requests. Try again in a minute.")
+		return 0, nil, &appError{Code: "steamRateLimited"}
 	}
-	return 0, nil, errors.New("Could not reach Steam. Check your internet connection.")
+	return 0, nil, &appError{Code: "steamUnreachable"}
 }
 
 // steamGet calls a Steam Web API method and decodes the JSON response into out (if not nil).
@@ -69,15 +67,15 @@ func steamGet(method string, params url.Values, out any) error {
 	switch status {
 	case http.StatusOK:
 	case http.StatusForbidden:
-		return errors.New("Steam rejected the API key.")
+		return &appError{Code: "apiKeyRejected"}
 	default:
-		return fmt.Errorf("Unexpected response from Steam (HTTP %d). Try again later.", status)
+		return &appError{Code: "steamUnexpectedStatus", Params: map[string]int{"status": status}}
 	}
 	if out == nil {
 		return nil
 	}
 	if err := json.Unmarshal(body, out); err != nil {
-		return errors.New("Could not read Steam's response.")
+		return &appError{Code: "steamBadResponse"}
 	}
 	return nil
 }
@@ -85,7 +83,7 @@ func steamGet(method string, params url.Values, out any) error {
 // checkAPIKey validates the key format, then asks Steam whether it accepts the key.
 func checkAPIKey(key string) error {
 	if !apiKeyPattern.MatchString(key) {
-		return errors.New("The key must be 32 hexadecimal characters.")
+		return &appError{Code: "apiKeyInvalidFormat"}
 	}
 	return steamGet("ISteamUser/ResolveVanityURL/v1", url.Values{"key": {key}, "vanityurl": {"gaben"}}, nil)
 }
@@ -98,17 +96,17 @@ func resolveSteamID(key, input string) (string, error) {
 	}
 	m := profileURLPattern.FindStringSubmatch(input)
 	if m == nil {
-		return "", errors.New("Enter your SteamID64 or profile link.")
+		return "", &appError{Code: "profileInputInvalid"}
 	}
 	if m[1] == "profiles" {
 		if !steamIDPattern.MatchString(m[2]) {
-			return "", errors.New("This profile link doesn't contain a valid SteamID64.")
+			return "", &appError{Code: "profileLinkBadId"}
 		}
 		return m[2], nil
 	}
 	vanity := m[2]
 	if !vanityPattern.MatchString(vanity) {
-		return "", errors.New("This profile link isn't valid.")
+		return "", &appError{Code: "profileLinkInvalid"}
 	}
 
 	var res struct {
@@ -121,7 +119,7 @@ func resolveSteamID(key, input string) (string, error) {
 		return "", err
 	}
 	if res.Response.Success != 1 || !steamIDPattern.MatchString(res.Response.SteamID) {
-		return "", errors.New("No Steam profile found for this link.")
+		return "", &appError{Code: "profileLinkNotFound"}
 	}
 	return res.Response.SteamID, nil
 }
@@ -139,7 +137,7 @@ func getProfile(key, steamID string) (Profile, error) {
 		return Profile{}, err
 	}
 	if len(res.Response.Players) == 0 {
-		return Profile{}, errors.New("No Steam profile found with this ID.")
+		return Profile{}, &appError{Code: "profileIdNotFound"}
 	}
 	p := res.Response.Players[0]
 	avatar := p.AvatarFull

@@ -26,11 +26,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
       <header>
         <div>
           <h2>{{ game.name }}</h2>
-          <span class="hint">{{ game.locked?.length }} achievement(s) left</span>
+          <span class="hint">{{ $t('achievements.left', game.locked?.length ?? 0) }}</span>
         </div>
         <div class="actions">
           <button v-if="hidden !== undefined" class="toggle" @click="$emit('toggleHidden')">
-            {{ hidden ? 'Show in list' : 'Hide from list' }}
+            {{ hidden ? $t('achievements.show') : $t('achievements.hide') }}
           </button>
           <button class="close" @click="$emit('close')">✕</button>
         </div>
@@ -55,8 +55,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             </svg>
           </div>
           <div v-if="isConcealed(a)" class="info">
-            <strong>Hidden achievement</strong>
-            <p class="hint">Click to reveal</p>
+            <strong>{{ $t('achievements.hidden') }}</strong>
+            <p class="hint">{{ $t('achievements.reveal') }}</p>
           </div>
           <div v-else class="info">
             <strong>{{ a.name }}</strong>

@@ -41,7 +41,7 @@ onUnmounted(() => {
         <span v-else>{{ profile.name }}</span>
       </div>
       <div ref="menu" class="menu">
-        <button title="Menu" aria-label="Menu" aria-haspopup="menu" :aria-expanded="open" @click="open = !open">
+        <button :title="$t('common.menu')" :aria-label="$t('common.menu')" aria-haspopup="menu" :aria-expanded="open" @click="open = !open">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"/>
@@ -49,8 +49,8 @@ onUnmounted(() => {
           </svg>
         </button>
         <div v-if="open" class="dropdown" role="menu">
-          <button role="menuitem" @click="openSettings">Settings</button>
-          <button role="menuitem" @click="Quit()">Quit</button>
+          <button role="menuitem" @click="openSettings">{{ $t('common.settings') }}</button>
+          <button role="menuitem" @click="Quit()">{{ $t('common.quit') }}</button>
         </div>
       </div>
     </div>

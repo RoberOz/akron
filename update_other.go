@@ -3,7 +3,6 @@
 package main
 
 import (
-	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -27,10 +26,10 @@ func updateDir(appImage string) string { return filepath.Dir(appImage) }
 
 func applyUpdate(file, appImage string) error {
 	if os.Chmod(file, 0o755) != nil || os.Rename(file, appImage) != nil {
-		return errors.New("Could not replace the AppImage. Download the new one from the releases page.")
+		return &appError{Code: "appImageReplaceFailed"}
 	}
 	if exec.Command(appImage).Start() != nil {
-		return errors.New("Akron was updated. Open it again to use the new version.")
+		return &appError{Code: "updatedReopen"}
 	}
 	return nil
 }

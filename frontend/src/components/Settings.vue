@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue'
-import {FindProfile, GetVersion, SaveAPIKey, SaveDateSettings, SaveProfile, SetHideInfo} from '../../wailsjs/go/main/App'
-import {dateSettings, formatDateTime, formatNumber, timeZones} from '../dates'
+import {FindProfile, GetVersion, SaveAPIKey, SaveDateSettings, SaveLanguage, SaveProfile, SetHideInfo} from '../../wailsjs/go/main/App'
+import {dateSettings, formatDateTime, formatNumber, formatPercent, timeZones} from '../dates'
+import {errorText, setLanguage} from '../i18n'
+import {useI18n} from 'vue-i18n'
 import {main} from '../../wailsjs/go/models'
 import {BrowserOpenURL} from '../../wailsjs/runtime/runtime'
 import ApiKeyForm from './ApiKeyForm.vue'
@@ -14,7 +16,7 @@ const emit = defineEmits<{ back: [], changed: [profile: main.Profile] }>()
 // Masks the saved profile's name, avatar and IDs; a profile being switched to stays visible
 const hideInfo = defineModel<boolean>('hideInfo', {required: true})
 
-const message = (e: unknown) => e instanceof Error ? e.message : String(e)
+const {locale, availableLocales} = useI18n()
 
 const hideError = ref('')
 
@@ -28,8 +30,23 @@ async function toggleHideInfo(e: Event) {
     await SetHideInfo(box.checked)
     hideInfo.value = box.checked
   } catch (err) {
-    hideError.value = message(err)
+    hideError.value = errorText(err)
     box.checked = hideInfo.value
+  }
+}
+
+// Language: switched as soon as it's saved
+const languageError = ref('')
+
+async function setLang(e: Event) {
+  const select = e.target as HTMLSelectElement
+  languageError.value = ''
+  try {
+    await SaveLanguage(select.value)
+    setLanguage(select.value)
+  } catch (err) {
+    languageError.value = errorText(err)
+    select.value = locale.value
   }
 }
 
@@ -38,14 +55,14 @@ const systemTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 const now = Math.floor(Date.now() / 1000)
 const dateError = ref('')
 
-async function setDate(field: 'timeZone' | 'dateFormat' | 'timeFormat' | 'numberFormat', e: Event) {
+async function setDate(field: 'timeZone' | 'dateFormat' | 'timeFormat' | 'numberFormat' | 'percentFormat', e: Event) {
   const select = e.target as HTMLSelectElement
   dateError.value = ''
   try {
     await SaveDateSettings({...dateSettings, [field]: select.value})
     dateSettings[field] = select.value
   } catch (err) {
-    dateError.value = message(err)
+    dateError.value = errorText(err)
     select.value = dateSettings[field]
   }
 }
@@ -65,7 +82,7 @@ async function saveKey() {
     key.value = ''
     keySaved.value = true
   } catch (e) {
-    keyError.value = message(e)
+    keyError.value = errorText(e)
   } finally {
     savingKey.value = false
   }
@@ -84,7 +101,7 @@ async function run(action: () => Promise<void>) {
   try {
     await action()
   } catch (e) {
-    profileError.value = message(e)
+    profileError.value = errorText(e)
   } finally {
     busy.value = false
   }
@@ -103,32 +120,33 @@ const confirm = () => run(async () => {
 
 <template>
   <main class="settings">
-    <button class="back" @click="$emit('back')">← Back</button>
+    <button class="back" @click="$emit('back')">{{ $t('common.back') }}</button>
     <header>
-      <h1>Settings</h1>
+      <h1>{{ $t('common.settings') }}</h1>
       <span v-if="version" class="hint version">v{{ version }}</span>
     </header>
 
     <section>
       <div>
-        <h2>Steam Web API key</h2>
-        <p class="hint">A key is saved. Enter a new one to replace it.</p>
+        <h2>{{ $t('settings.apiKey') }}</h2>
+        <p class="hint">{{ $t('settings.keySaved') }}</p>
       </div>
       <div class="controls">
-        <ApiKeyForm v-model="key" label="Save" :busy="savingKey" placeholder="New API key (32 characters)" masked
+        <ApiKeyForm v-model="key" :label="$t('settings.save')" :busy="savingKey" :placeholder="$t('settings.keyPlaceholder')" masked
                     @submit="saveKey"/>
         <p v-if="keyError" class="error">{{ keyError }}</p>
-        <p v-else-if="keySaved" class="hint">New key saved.</p>
-        <p class="hint">
-          Get a free key at
-          <a href="#" @click.prevent="BrowserOpenURL('https://steamcommunity.com/dev/apikey')">steamcommunity.com/dev/apikey</a>
-        </p>
+        <p v-else-if="keySaved" class="hint">{{ $t('settings.newKeySaved') }}</p>
+        <i18n-t keypath="common.getKey" tag="p" class="hint">
+          <template #link>
+            <a href="#" @click.prevent="BrowserOpenURL('https://steamcommunity.com/dev/apikey')">steamcommunity.com/dev/apikey</a>
+          </template>
+        </i18n-t>
       </div>
     </section>
 
     <section>
       <div>
-        <h2>Steam profile</h2>
+        <h2>{{ $t('settings.profile') }}</h2>
       </div>
       <div class="controls">
         <div v-if="profile && !found" class="profile">
@@ -146,11 +164,11 @@ const confirm = () => run(async () => {
           </div>
         </div>
 
-        <ProfileForm v-if="!found" v-model="input" :busy="busy" placeholder="New profile link or SteamID64"
+        <ProfileForm v-if="!found" v-model="input" :busy="busy" :placeholder="$t('settings.profilePlaceholder')"
                      :current="profile?.steamId" :masked="hideInfo" @submit="find"/>
 
         <template v-else>
-          <p>Switch to this profile?</p>
+          <p>{{ $t('settings.switchProfile') }}</p>
           <div class="profile">
             <img v-if="found.avatarUrl" :src="found.avatarUrl" alt="" width="48" height="48"/>
             <div>
@@ -159,8 +177,8 @@ const confirm = () => run(async () => {
             </div>
           </div>
           <form @submit.prevent="confirm">
-            <button type="submit" :disabled="busy">{{ busy ? 'Saving…' : 'Yes, switch' }}</button>
-            <button type="button" :disabled="busy" @click="found = null">No</button>
+            <button type="submit" :disabled="busy">{{ busy ? $t('common.saving') : $t('settings.yesSwitch') }}</button>
+            <button type="button" :disabled="busy" @click="found = null">{{ $t('common.no') }}</button>
           </form>
         </template>
         <p v-if="profileError" class="error">{{ profileError }}</p>
@@ -169,44 +187,70 @@ const confirm = () => run(async () => {
 
     <section>
       <div>
-        <h2>Date, Time &amp; Numbers</h2>
+        <h2>{{ $t('settings.language') }}</h2>
       </div>
       <div class="controls">
         <div class="card">
           <label class="row">
-            <span>Time zone</span>
+            <span>{{ $t('settings.language') }}</span>
+            <select :value="locale" @change="setLang">
+              <option v-for="l in availableLocales" :key="l" :value="l">{{ $t('languageName', {}, {locale: l}) }}</option>
+            </select>
+          </label>
+        </div>
+        <p v-if="languageError" class="error">{{ languageError }}</p>
+      </div>
+    </section>
+
+    <section>
+      <div>
+        <h2>{{ $t('settings.dateTime') }}</h2>
+      </div>
+      <div class="controls">
+        <div class="card">
+          <label class="row">
+            <span>{{ $t('settings.timeZone') }}</span>
             <select :value="dateSettings.timeZone" @change="setDate('timeZone', $event)">
-              <option value="">Auto ({{ systemTimeZone }})</option>
+              <option value="">{{ $t('settings.autoZone', {zone: systemTimeZone}) }}</option>
               <option v-for="z in timeZones" :key="z" :value="z">{{ z }}</option>
             </select>
           </label>
           <label class="row">
-            <span>Date format</span>
+            <span>{{ $t('settings.dateFormat') }}</span>
             <select :value="dateSettings.dateFormat" @change="setDate('dateFormat', $event)">
-              <option value="">Auto (system)</option>
+              <option value="">{{ $t('settings.autoSystem') }}</option>
               <option value="dmy">DD.MM.YYYY</option>
               <option value="mdy">MM/DD/YYYY</option>
               <option value="ymd">YYYY-MM-DD</option>
             </select>
           </label>
           <label class="row">
-            <span>Time format</span>
+            <span>{{ $t('settings.timeFormat') }}</span>
             <select :value="dateSettings.timeFormat" @change="setDate('timeFormat', $event)">
-              <option value="">Auto (system)</option>
-              <option value="24">24-hour (23:04)</option>
-              <option value="12">12-hour (11:04 PM)</option>
+              <option value="">{{ $t('settings.autoSystem') }}</option>
+              <option value="24">{{ $t('settings.hour24') }}</option>
+              <option value="12">{{ $t('settings.hour12') }}</option>
             </select>
           </label>
           <label class="row">
-            <span>Number format</span>
+            <span>{{ $t('settings.numberFormat') }}</span>
             <select :value="dateSettings.numberFormat" @change="setDate('numberFormat', $event)">
-              <option value="">Auto (system)</option>
+              <option value="">{{ $t('settings.autoSystem') }}</option>
               <option value="comma">1,234.5</option>
               <option value="dot">1.234,5</option>
               <option value="space">1 234,5</option>
             </select>
           </label>
-          <p class="hint preview">Now: {{ formatDateTime(now) }} · {{ formatNumber(1234.5) }}</p>
+          <label class="row">
+            <span>{{ $t('settings.percentFormat') }}</span>
+            <select :value="dateSettings.percentFormat" @change="setDate('percentFormat', $event)">
+              <option value="">{{ $t('settings.autoSystem') }}</option>
+              <option value="after">41%</option>
+              <option value="before">%41</option>
+              <option value="space">41 %</option>
+            </select>
+          </label>
+          <p class="hint preview">{{ $t('settings.now', {date: formatDateTime(now), number: formatNumber(1234.5), percent: formatPercent(41)}) }}</p>
         </div>
         <p v-if="dateError" class="error">{{ dateError }}</p>
       </div>
@@ -214,13 +258,13 @@ const confirm = () => run(async () => {
 
     <section>
       <div>
-        <h2>Privacy</h2>
+        <h2>{{ $t('settings.privacy') }}</h2>
       </div>
       <div class="controls">
         <label class="toggle">
           <span>
-            <strong>Hide my info</strong>
-            <span class="hint">Masks your name, avatar and SteamID on screen, e.g. while streaming.</span>
+            <strong>{{ $t('settings.hideInfo') }}</strong>
+            <span class="hint">{{ $t('settings.hideInfoHint') }}</span>
           </span>
           <input type="checkbox" role="switch" :checked="hideInfo" @change="toggleHideInfo"/>
           <span class="switch" aria-hidden="true"></span>
@@ -228,6 +272,8 @@ const confirm = () => run(async () => {
         <p v-if="hideError" class="error">{{ hideError }}</p>
       </div>
     </section>
+
+    <p class="hint">{{ $t('settings.disclaimer') }}</p>
   </main>
 </template>
 
@@ -373,6 +419,10 @@ h2 {
   gap: var(--space-4);
   padding: 10px 0;
   border-bottom: 1px solid var(--border);
+}
+
+.row:last-child {
+  border-bottom: none;
 }
 
 .preview {

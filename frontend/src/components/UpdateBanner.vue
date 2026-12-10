@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import {onMounted, ref} from 'vue'
 import {CheckUpdate, InstallUpdate} from '../../wailsjs/go/main/App'
+import {errorText} from '../i18n'
 
 const version = ref('') // the newer version, "" when up to date or closed
 const updating = ref(false)
@@ -16,7 +17,7 @@ async function update() {
   try {
     await InstallUpdate() // Akron restarts when it's done
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = errorText(e)
   }
   updating.value = false
 }
@@ -29,9 +30,9 @@ async function update() {
       <circle cx="12" cy="12" r="9"/>
       <path d="M12 11v5M12 8h.01"/>
     </svg>
-    <span :class="{error}">{{ error || `Akron ${version} is available.` }}</span>
-    <button class="install" :disabled="updating" @click="update">{{ updating ? 'Updating…' : 'Update' }}</button>
-    <button class="close" title="Close" @click="version = ''">✕</button>
+    <span :class="{error}">{{ error || $t('update.available', {version}) }}</span>
+    <button class="install" :disabled="updating" @click="update">{{ updating ? $t('update.updating') : $t('update.update') }}</button>
+    <button class="close" :title="$t('common.close')" @click="version = ''">✕</button>
   </div>
 </template>
 
