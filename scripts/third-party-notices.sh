@@ -29,6 +29,8 @@ go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}
 (cd frontend && npm ls --omit=dev --all --parseable) | tail -n +2 | sort -u | while read -r dir; do
   name=$(node -p 'const p = require(process.argv[1] + "/package.json"); p.name + " " + p.version' "$dir")
   lic=$(license_of "$(unix_path "$dir")")
+  # packages that don't ship their license file: its text from the package's own repo, kept in scripts/licenses
+  [ -n "$lic" ] || [ ! -d "scripts/licenses/${name% *}" ] || lic=$(license_of "scripts/licenses/${name% *}")
   [ -n "$lic" ] || { echo "No license file in npm package $name" >&2; exit 1; }
   mkdir -p "$DIR/npm/${name% *}" && cp "$lic" "$DIR/npm/${name% *}/"
   echo "$name" >> "$NOTICES"
