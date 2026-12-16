@@ -11,7 +11,7 @@ type Config struct {
 	SteamAPIKey string `json:"steam_api_key"`
 	SteamID     string `json:"steam_id"`
 	HideInfo    bool   `json:"hide_info,omitempty"` // mask the profile name, avatar and IDs on screen
-	Language    string `json:"language,omitempty"`  // UI language: "en" or "tr"; empty means English
+	Language    string `json:"language,omitempty"`  // UI language: "en", "tr", "de", "fr", "es", "ru", "it" or "uk"; empty means English
 	// How dates and numbers are shown; empty means detected from the system
 	TimeZone      string `json:"time_zone,omitempty"`      // IANA name, e.g. "America/New_York"
 	DateFormat    string `json:"date_format,omitempty"`    // "dmy", "mdy" or "ymd"

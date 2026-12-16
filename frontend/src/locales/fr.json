@@ -1,0 +1,168 @@
+{
+  "languageName": "Français",
+  "common": {
+    "back": "← Retour",
+    "no": "Non",
+    "saving": "Enregistrement…",
+    "checking": "Vérification…",
+    "searching": "Recherche…",
+    "find": "Rechercher",
+    "close": "Fermer",
+    "menu": "Menu",
+    "settings": "Paramètres",
+    "quit": "Quitter",
+    "loadingLibrary": "Chargement de votre bibliothèque…",
+    "scanning": "Analyse de {done} / {total} jeux…",
+    "getKey": "Obtenez une clé gratuite sur {link}"
+  },
+  "app": {
+    "configError": "Impossible de lire la configuration : {error}"
+  },
+  "apiKey": {
+    "length": "{n} / 32 caractères"
+  },
+  "steamInput": {
+    "idPrefix": "Un SteamID64 comporte 17 chiffres et commence par {prefix}.",
+    "idLength": "Un SteamID64 comporte 17 chiffres.",
+    "format": "Saisissez un SteamID64 ou un lien steamcommunity.com/profiles/… ou /id/…"
+  },
+  "setup": {
+    "step": "Étape {step} sur 2",
+    "welcome": "Bienvenue",
+    "enterKey": "Saisissez votre clé d'API Web Steam. Elle est enregistrée uniquement sur cet ordinateur.",
+    "next": "Suivant",
+    "keyPlaceholder": "Clé d'API Web Steam (32 caractères)",
+    "noKey": "Vous n'en avez pas ? Obtenez une clé gratuite sur {link}",
+    "profileTitle": "Votre profil Steam",
+    "enterProfile": "Collez le lien de votre profil Steam ou votre SteamID64.",
+    "isThisYou": "Est-ce bien vous ?",
+    "yesMe": "Oui, c'est moi"
+  },
+  "home": {
+    "tagline": "Suivi de succès pour Steam",
+    "perfectGames": "Jeux parfaits",
+    "unlocked": "Succès débloqués",
+    "averageCompletion": "Progression moyenne",
+    "notStarted": "Non commencés"
+  },
+  "pages": {
+    "perfect": {
+      "title": "Jeux parfaits",
+      "description": "Jeux dont tous les succès sont débloqués",
+      "empty": "Aucun jeu parfait pour l'instant."
+    },
+    "almost": {
+      "title": "Presque parfaits",
+      "description": "Jeux inachevés proches de 100 %",
+      "empty": "Aucun jeu inachevé à {percent} ou plus."
+    },
+    "hidden": {
+      "title": "Jeux masqués",
+      "description": "Jeux que vous avez masqués dans « Presque parfaits » ou « Non commencés »",
+      "empty": "Aucun jeu masqué."
+    },
+    "unplayed": {
+      "title": "Non commencés",
+      "description": "Jeux auxquels vous n'avez jamais joué",
+      "empty": "Aucun jeu non joué."
+    }
+  },
+  "games": {
+    "broken": "Incomplets : {n}",
+    "updated": "Mis à jour : {date}",
+    "scanning": "Analyse…",
+    "clearCache": "Vider le cache",
+    "threshold": "Au moins {input} % des succès débloqués",
+    "showHidden": "Afficher les jeux masqués ({n})",
+    "confirmClear": "Le cache va être vidé. Toute votre bibliothèque sera de nouveau analysée à la prochaine ouverture d'une page.",
+    "ok": "OK",
+    "cancel": "Annuler",
+    "privateSkipped": "{n} jeu a été ignoré, car Steam garde ses succès privés. | {n} jeux ont été ignorés, car Steam garde leurs succès privés.",
+    "brokenHint": "Les lignes rouges étaient à 100 % auparavant, mais de nouveaux succès ou ensembles ont été ajoutés depuis."
+  },
+  "table": {
+    "search": "Rechercher des jeux…",
+    "name": "Nom",
+    "achievements": "Succès",
+    "left": "Restants",
+    "sets": "Ensembles",
+    "playtime": "Temps de jeu",
+    "hiddenOn": "Masqué le",
+    "perfectedOn": "100 % atteint le",
+    "hours": "{hours} h",
+    "noMatch": "Aucun jeu ne correspond à « {search} »."
+  },
+  "achievements": {
+    "left": "{n} succès restant | {n} succès restants",
+    "show": "Afficher dans la liste",
+    "hide": "Masquer de la liste",
+    "hidden": "Succès caché",
+    "reveal": "Cliquez pour révéler"
+  },
+  "update": {
+    "available": "Akron {version} est disponible.",
+    "updating": "Mise à jour…",
+    "update": "Mettre à jour"
+  },
+  "settings": {
+    "apiKey": "Clé d'API Web Steam",
+    "keySaved": "Une clé est enregistrée. Saisissez-en une nouvelle pour la remplacer.",
+    "save": "Enregistrer",
+    "keyPlaceholder": "Nouvelle clé d'API (32 caractères)",
+    "newKeySaved": "Nouvelle clé enregistrée.",
+    "profile": "Profil Steam",
+    "profilePlaceholder": "Nouveau lien de profil ou SteamID64",
+    "switchProfile": "Passer à ce profil ?",
+    "yesSwitch": "Oui, changer",
+    "language": "Langue",
+    "dateTime": "Date, heure et nombres",
+    "timeZone": "Fuseau horaire",
+    "autoZone": "Auto ({zone})",
+    "autoSystem": "Auto (système)",
+    "dateFormat": "Format de date",
+    "timeFormat": "Format de l'heure",
+    "hour24": "24 heures (23:04)",
+    "hour12": "12 heures (11:04 PM)",
+    "numberFormat": "Format des nombres",
+    "percentFormat": "Format des pourcentages",
+    "now": "Maintenant : {date} · {number} · {percent}",
+    "privacy": "Confidentialité",
+    "hideInfo": "Masquer mes informations",
+    "hideInfoHint": "Masque votre nom, votre avatar et votre SteamID à l'écran, par exemple pendant un stream.",
+    "disclaimer": "Akron n'est ni affilié à Valve Corporation ou à Steam, ni approuvé ou parrainé par eux. Les données Steam sont fournies en l'état, sans aucune garantie."
+  },
+  "errors": {
+    "apiKeyAlreadySaved": "Cette clé est déjà enregistrée.",
+    "invalidSteamId": "SteamID64 non valide.",
+    "noProfileSaved": "Aucun profil Steam enregistré.",
+    "noApiKeySaved": "Aucune clé d'API enregistrée.",
+    "apiKeyDecryptFailed": "Impossible de déchiffrer la clé d'API enregistrée.",
+    "invalidLanguage": "Langue non valide.",
+    "invalidTimeZone": "Fuseau horaire non valide.",
+    "invalidDateFormat": "Format de date non valide.",
+    "invalidTimeFormat": "Format de l'heure non valide.",
+    "invalidNumberFormat": "Format des nombres non valide.",
+    "invalidPercentFormat": "Format des pourcentages non valide.",
+    "gameListPrivate": "Impossible de récupérer votre liste de jeux. Votre profil Steam et ses « Détails du jeu » doivent être publics.",
+    "steamUnexpectedStatus": "Réponse inattendue de Steam (HTTP {status}). Réessayez plus tard.",
+    "steamBadResponse": "Impossible de lire la réponse de Steam.",
+    "steamRateLimited": "Steam limite le nombre de requêtes. Réessayez dans une minute.",
+    "steamUnreachable": "Impossible de joindre Steam. Vérifiez votre connexion Internet.",
+    "apiKeyRejected": "Steam a refusé la clé d'API.",
+    "apiKeyInvalidFormat": "La clé doit comporter 32 caractères hexadécimaux.",
+    "profileInputInvalid": "Saisissez votre SteamID64 ou le lien de votre profil.",
+    "profileLinkBadId": "Ce lien de profil ne contient pas de SteamID64 valide.",
+    "profileLinkInvalid": "Ce lien de profil n'est pas valide.",
+    "profileLinkNotFound": "Aucun profil Steam trouvé pour ce lien.",
+    "profileIdNotFound": "Aucun profil Steam trouvé avec cet identifiant.",
+    "updateCheckUnreachable": "Impossible de joindre GitHub pour rechercher des mises à jour.",
+    "updateCheckFailed": "Impossible de rechercher des mises à jour.",
+    "updateSaveFailed": "Impossible d'enregistrer la mise à jour.",
+    "updateDownloadFailed": "Impossible de télécharger la mise à jour.",
+    "updateDamaged": "La mise à jour téléchargée est endommagée. Réessayez.",
+    "appImageReplaceFailed": "Impossible de remplacer l'AppImage. Téléchargez la nouvelle version depuis la page des versions.",
+    "updatedReopen": "Akron a été mis à jour. Rouvrez-le pour utiliser la nouvelle version.",
+    "updateCancelled": "La mise à jour a été annulée.",
+    "unknown": "Une erreur s'est produite. Réessayez."
+  }
+}

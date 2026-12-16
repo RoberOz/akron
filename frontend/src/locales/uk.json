@@ -1,0 +1,168 @@
+{
+  "languageName": "Українська",
+  "common": {
+    "back": "← Назад",
+    "no": "Ні",
+    "saving": "Збереження…",
+    "checking": "Перевірка…",
+    "searching": "Пошук…",
+    "find": "Знайти",
+    "close": "Закрити",
+    "menu": "Меню",
+    "settings": "Налаштування",
+    "quit": "Вийти з програми",
+    "loadingLibrary": "Завантаження вашої бібліотеки…",
+    "scanning": "Сканування ігор: {done} / {total}…",
+    "getKey": "Отримайте безкоштовний ключ на {link}"
+  },
+  "app": {
+    "configError": "Не вдалося прочитати конфігурацію: {error}"
+  },
+  "apiKey": {
+    "length": "{n} / 32 символи"
+  },
+  "steamInput": {
+    "idPrefix": "SteamID64 складається з 17 цифр і починається з {prefix}.",
+    "idLength": "SteamID64 складається з 17 цифр.",
+    "format": "Введіть SteamID64 або посилання виду steamcommunity.com/profiles/… чи /id/…"
+  },
+  "setup": {
+    "step": "Крок {step} з 2",
+    "welcome": "Ласкаво просимо",
+    "enterKey": "Введіть ваш ключ Steam Web API. Він зберігається лише на цьому комп'ютері.",
+    "next": "Далі",
+    "keyPlaceholder": "Ключ Steam Web API (32 символи)",
+    "noKey": "Немає ключа? Отримайте безкоштовний ключ на {link}",
+    "profileTitle": "Ваш профіль Steam",
+    "enterProfile": "Вставте посилання на ваш профіль Steam або ваш SteamID64.",
+    "isThisYou": "Це ви?",
+    "yesMe": "Так, це я"
+  },
+  "home": {
+    "tagline": "Трекер досягнень для Steam",
+    "perfectGames": "Ідеальні ігри",
+    "unlocked": "Отримано досягнень",
+    "averageCompletion": "Середній прогрес",
+    "notStarted": "Не розпочаті"
+  },
+  "pages": {
+    "perfect": {
+      "title": "Ідеальні ігри",
+      "description": "Ігри, у яких отримано всі досягнення",
+      "empty": "Ідеальних ігор поки немає."
+    },
+    "almost": {
+      "title": "Майже ідеальні",
+      "description": "Незавершені ігри, близькі до 100 %",
+      "empty": "Немає незавершених ігор із прогресом {percent} і вище."
+    },
+    "hidden": {
+      "title": "Приховані ігри",
+      "description": "Ігри, які ви приховали з розділів «Майже ідеальні» та «Не розпочаті»",
+      "empty": "Прихованих ігор немає."
+    },
+    "unplayed": {
+      "title": "Не розпочаті",
+      "description": "Ігри, у які ви жодного разу не грали",
+      "empty": "Немає ігор, у які ви не грали."
+    }
+  },
+  "games": {
+    "broken": "Неповні: {n}",
+    "updated": "Оновлено: {date}",
+    "scanning": "Сканування…",
+    "clearCache": "Очистити кеш",
+    "threshold": "Отримано щонайменше {input} % досягнень",
+    "showHidden": "Показати приховані ({n})",
+    "confirmClear": "Кеш буде очищено. Під час наступного відкриття будь-якої сторінки вашу бібліотеку буде проскановано знову.",
+    "ok": "OK",
+    "cancel": "Скасувати",
+    "privateSkipped": "Ігри не пропущено | Пропущено {n} гру, оскільки Steam приховує її досягнення. | Пропущено {n} гри, оскільки Steam приховує їхні досягнення. | Пропущено {n} ігор, оскільки Steam приховує їхні досягнення.",
+    "brokenHint": "Червоні рядки раніше мали 100 %, але відтоді додано нові досягнення або набори."
+  },
+  "table": {
+    "search": "Пошук ігор…",
+    "name": "Назва",
+    "achievements": "Досягнення",
+    "left": "Залишок",
+    "sets": "Набори",
+    "playtime": "Час у грі",
+    "hiddenOn": "Приховано",
+    "perfectedOn": "Досягнуто 100 %",
+    "hours": "{hours} год",
+    "noMatch": "Ігор за запитом «{search}» не знайдено."
+  },
+  "achievements": {
+    "left": "Досягнень не залишилось | Залишилось {n} досягнення | Залишилось {n} досягнення | Залишилось {n} досягнень",
+    "show": "Показувати в списку",
+    "hide": "Приховати зі списку",
+    "hidden": "Приховане досягнення",
+    "reveal": "Натисніть, щоб показати"
+  },
+  "update": {
+    "available": "Доступна версія Akron {version}.",
+    "updating": "Оновлення…",
+    "update": "Оновити"
+  },
+  "settings": {
+    "apiKey": "Ключ Steam Web API",
+    "keySaved": "Ключ збережено. Введіть новий, щоб замінити його.",
+    "save": "Зберегти",
+    "keyPlaceholder": "Новий ключ API (32 символи)",
+    "newKeySaved": "Новий ключ збережено.",
+    "profile": "Профіль Steam",
+    "profilePlaceholder": "Нове посилання на профіль або SteamID64",
+    "switchProfile": "Перейти на цей профіль?",
+    "yesSwitch": "Так, перейти",
+    "language": "Мова",
+    "dateTime": "Дата, час і числа",
+    "timeZone": "Часовий пояс",
+    "autoZone": "Авто ({zone})",
+    "autoSystem": "Авто (система)",
+    "dateFormat": "Формат дати",
+    "timeFormat": "Формат часу",
+    "hour24": "24-годинний формат (23:04)",
+    "hour12": "12-годинний формат (11:04 PM)",
+    "numberFormat": "Формат чисел",
+    "percentFormat": "Формат відсотків",
+    "now": "Зараз: {date} · {number} · {percent}",
+    "privacy": "Конфіденційність",
+    "hideInfo": "Приховати мої дані",
+    "hideInfoHint": "Приховує на екрані ваше ім'я, аватар і SteamID, наприклад під час стрімінгу.",
+    "disclaimer": "Akron не пов'язаний із Valve Corporation і Steam, не схвалений і не спонсорований ними. Дані Steam надаються «як є», без жодних гарантій."
+  },
+  "errors": {
+    "apiKeyAlreadySaved": "Цей ключ уже збережено.",
+    "invalidSteamId": "Недійсний SteamID64.",
+    "noProfileSaved": "Профіль Steam не збережено.",
+    "noApiKeySaved": "Ключ API не збережено.",
+    "apiKeyDecryptFailed": "Не вдалося розшифрувати збережений ключ API.",
+    "invalidLanguage": "Недійсна мова.",
+    "invalidTimeZone": "Недійсний часовий пояс.",
+    "invalidDateFormat": "Недійсний формат дати.",
+    "invalidTimeFormat": "Недійсний формат часу.",
+    "invalidNumberFormat": "Недійсний формат чисел.",
+    "invalidPercentFormat": "Недійсний формат відсотків.",
+    "gameListPrivate": "Не вдалося отримати список ваших ігор. Ваш профіль Steam і його розділ «Відомості про ігри» мають бути відкритими.",
+    "steamUnexpectedStatus": "Неочікувана відповідь від Steam (HTTP {status}). Спробуйте пізніше.",
+    "steamBadResponse": "Не вдалося прочитати відповідь Steam.",
+    "steamRateLimited": "Steam обмежує кількість запитів. Спробуйте ще раз за хвилину.",
+    "steamUnreachable": "Не вдалося зв'язатися зі Steam. Перевірте підключення до інтернету.",
+    "apiKeyRejected": "Steam відхилив ключ API.",
+    "apiKeyInvalidFormat": "Ключ має складатися з 32 шістнадцяткових символів.",
+    "profileInputInvalid": "Введіть ваш SteamID64 або посилання на профіль.",
+    "profileLinkBadId": "Це посилання на профіль не містить дійсного SteamID64.",
+    "profileLinkInvalid": "Це посилання на профіль недійсне.",
+    "profileLinkNotFound": "За цим посиланням профіль Steam не знайдено.",
+    "profileIdNotFound": "Профіль Steam із таким ID не знайдено.",
+    "updateCheckUnreachable": "Не вдалося зв'язатися з GitHub для перевірки оновлень.",
+    "updateCheckFailed": "Не вдалося перевірити оновлення.",
+    "updateSaveFailed": "Не вдалося зберегти оновлення.",
+    "updateDownloadFailed": "Не вдалося завантажити оновлення.",
+    "updateDamaged": "Завантажене оновлення пошкоджене. Спробуйте ще раз.",
+    "appImageReplaceFailed": "Не вдалося замінити AppImage. Завантажте нову версію зі сторінки релізів.",
+    "updatedReopen": "Akron оновлено. Відкрийте його знову, щоб користуватися новою версією.",
+    "updateCancelled": "Оновлення скасовано.",
+    "unknown": "Щось пішло не так. Спробуйте ще раз."
+  }
+}

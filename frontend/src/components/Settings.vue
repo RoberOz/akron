@@ -17,6 +17,8 @@ const emit = defineEmits<{ back: [], changed: [profile: main.Profile] }>()
 const hideInfo = defineModel<boolean>('hideInfo', {required: true})
 
 const {locale, availableLocales} = useI18n()
+// English first, the rest in the order vue-i18n lists them
+const languages = ['en', ...availableLocales.filter(l => l !== 'en')]
 
 const hideError = ref('')
 
@@ -194,7 +196,7 @@ const confirm = () => run(async () => {
           <label class="row">
             <span>{{ $t('settings.language') }}</span>
             <select :value="locale" @change="setLang">
-              <option v-for="l in availableLocales" :key="l" :value="l">{{ $t('languageName', {}, {locale: l}) }}</option>
+              <option v-for="l in languages":key="l" :value="l">{{ $t('languageName', {}, {locale: l}) }}</option>
             </select>
           </label>
         </div>

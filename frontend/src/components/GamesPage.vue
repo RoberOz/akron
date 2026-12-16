@@ -97,12 +97,17 @@ const candidates = computed(() => (library.value?.games ?? []).filter(props.mode
     : g => !isPerfect(g) && g.total > 0 && g.unlocked * 100 >= minPercent.value * g.total))
 const hiddenCount = computed(() => candidates.value.filter(g => hidden.value.has(g.appId)).length)
 
+// Perfect Games page: the "broken" badge toggles a list of only the broken games; it starts off on every visit
+const onlyBroken = ref(false)
+
+// Also show games that lost their 100% to new achievements or sets, so they stand out as red rows
+const perfectGames = computed(() => {
+  const before = new Set(library.value?.perfectBefore ?? [])
+  return (library.value?.games ?? []).filter(g => g.completed || before.has(g.appId))
+})
+
 const games = computed(() => {
-  if (props.mode === 'perfect') {
-    // Also show games that lost their 100% to new achievements or sets, so they stand out as red rows
-    const before = new Set(library.value?.perfectBefore ?? [])
-    return (library.value?.games ?? []).filter(g => g.completed || before.has(g.appId))
-  }
+  if (props.mode === 'perfect') return onlyBroken.value ? perfectGames.value.filter(g => !isPerfect(g)) : perfectGames.value
   if (props.mode === 'hidden') {
     // Every hidden game, whatever the Almost Perfect threshold is
     return (library.value?.games ?? []).filter(g => hidden.value.has(g.appId))
@@ -110,8 +115,8 @@ const games = computed(() => {
   return showHidden.value ? candidates.value : candidates.value.filter(g => !hidden.value.has(g.appId))
 })
 
-const perfectCount = computed(() => games.value.filter(isPerfect).length)
-const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length - perfectCount.value : 0)
+const perfectCount = computed(() => perfectGames.value.filter(isPerfect).length)
+const brokenCount = computed(() => perfectGames.value.length - perfectCount.value)
 </script>
 
 <template>
@@ -121,7 +126,15 @@ const brokenCount = computed(() => props.mode === 'perfect' ? games.value.length
       <h1>
         {{ $t(`pages.${mode}.title`) }}
         <span v-if="library" class="count">{{ mode === 'perfect' ? perfectCount : games.length }}</span>
-        <span v-if="brokenCount" class="broken">{{ $t('games.broken', {n: brokenCount}) }}</span>
+        <button v-if="mode === 'perfect' && brokenCount" class="broken" :class="{active: onlyBroken}"
+                :aria-pressed="onlyBroken" @click="onlyBroken = !onlyBroken">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path :d="onlyBroken
+              ? 'M3.5 2.1 8 6.6l4.5-4.5 1.4 1.4L9.4 8l4.5 4.5-1.4 1.4L8 9.4l-4.5 4.5-1.4-1.4L6.6 8 2.1 3.5z'
+              : 'M1 2h14l-5.5 6.5V14l-3-1.5V8.5z'"/>
+          </svg>
+          {{ $t('games.broken', {n: brokenCount}) }}
+        </button>
       </h1>
       <div class="actions">
         <span v-if="library" class="hint">{{ $t('games.updated', {date: formatDateTime(library.fetchedAt)}) }}</span>
@@ -186,21 +199,43 @@ header {
   gap: 16px;
 }
 
-.count {
-  background: var(--accent-bg);
-  color: var(--accent);
+/* Both badges share one box (same border width, padding and line height) so they come out the same size */
+.count,
+.broken {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-left: var(--space-3);
+  border: 1px solid transparent;
   border-radius: var(--radius);
   padding: 0 var(--space-2);
   font-size: .7em;
+  line-height: 1.5;
   vertical-align: middle;
 }
 
+.count {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+/* Toggle: outlined = all games shown, filled = only broken games shown */
 .broken {
-  border: 1px solid var(--red);
-  border-radius: var(--radius);
-  padding: 0 var(--space-2);
-  font-size: .5em;
-  vertical-align: middle;
+  border-color: var(--red);
+  background: var(--red-bg);
+  color: var(--red-text);
+}
+
+.broken svg {
+  width: .8em;
+  height: .8em;
+  fill: currentColor;
+}
+
+.broken.active {
+  background: var(--red);
+  color: #fff;
 }
 
 .actions {

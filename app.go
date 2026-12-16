@@ -54,7 +54,7 @@ func (a *App) GetLanguage() (string, error) {
 }
 
 func (a *App) SaveLanguage(lang string) error {
-	if !slices.Contains([]string{"", "en", "tr"}, lang) {
+	if !slices.Contains([]string{"", "en", "tr", "de", "fr", "es", "ru", "it", "uk"}, lang) {
 		return &appError{Code: "invalidLanguage"}
 	}
 	cfg, err := loadConfig()
