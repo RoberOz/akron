@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -12,6 +13,8 @@ import (
 // App holds the methods exposed to the frontend.
 type App struct {
 	ctx context.Context // needed to send scan progress events to the frontend
+	// Serializes GetLibrary: a page opened mid-scan waits for it, then reads the fresh cache instead of rescanning
+	libraryMu sync.Mutex
 }
 
 func NewApp() *App {
@@ -154,6 +157,8 @@ func (a *App) ClearCache() error {
 // GetLibrary returns every game with achievements and its progress; each page filters what it shows.
 // The library is scanned only when the 1-day cache is missing or expired.
 func (a *App) GetLibrary() (Library, error) {
+	a.libraryMu.Lock()
+	defer a.libraryMu.Unlock()
 	steamID, err := savedSteamID()
 	if err != nil {
 		return Library{}, err
